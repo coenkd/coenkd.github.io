@@ -167,9 +167,10 @@
     for (const rij of t.rijen) {
       html += '<tr>' + (metLabels ? `<td class="rijlabel">${rij.label || ''}</td>` : '');
       for (const cel of rij.cellen) {
+        const attr = (cel && cel.rowspan ? ` rowspan="${cel.rowspan}"` : '') + (cel && cel.klasse ? ` class="${cel.klasse}"` : '');
         if (!cel) html += '<td></td>';
         else if (cel.chk) html += `<td><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-i="${i++}" aria-label="${cel.naam.replace(/<[^>]*>/g, '')}"></td>`;
-        else html += `<td>${cel.tekst}</td>`;
+        else html += `<td${attr}>${cel.tekst}</td>`;
       }
       html += '</tr>';
     }

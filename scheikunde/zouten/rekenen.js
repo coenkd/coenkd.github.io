@@ -179,6 +179,7 @@
 
   // Een stap waarin de leerling cellen van een tabel invult.
   // rijen: [{ label, cellen: [{ tekst } | { chk, naam } | null] }]; chk is een getalStap.
+  const celAttr = cel => (cel && cel.rowspan ? ` rowspan="${cel.rowspan}"` : '') + (cel && cel.klasse ? ` class="${cel.klasse}"` : '');
   // De tabel van een tabelstap, helemaal ingevuld (voor de uitwerking). Ingevulde antwoorden vet.
   function ingevuldeTabel(t) {
     const metLabels = t.rijen.some(r => r.label);
@@ -187,7 +188,7 @@
     html += t.kolommen.map(k => `<th>${k}</th>`).join('') + '</tr></thead><tbody>';
     for (const rij of t.rijen) {
       html += '<tr>' + (metLabels ? `<td class="rijlabel">${rij.label || ''}</td>` : '');
-      for (const cel of rij.cellen) html += `<td>${!cel ? '' : cel.chk ? `<b>${cel.toon}</b>` : cel.tekst}</td>`;
+      for (const cel of rij.cellen) html += `<td${celAttr(cel)}>${!cel ? '' : cel.chk ? `<b>${cel.toon}</b>` : cel.tekst}</td>`;
       html += '</tr>';
     }
     return html + '</tbody></table>';
@@ -243,17 +244,14 @@
   }
 
   // Reactietabel onder de neerslagvergelijking: kolommen kation, anion, neerslag.
-  function kolommenVan(z) { return [ionHTML(z.c), ionHTML(z.a), fHTML(z.formule)]; }
-  function vglBoven(z) {
-    return `<div class="tabelvgl">${z.nc}&nbsp;${ionHTML(z.c)}(aq) + ${z.na}&nbsp;${ionHTML(z.a)}(aq) → 1&nbsp;${fHTML(z.formule)}(s)</div>`;
+  // Kop van de reactietabel = de neerslagvergelijking zelf; elke stof een eigen kolom.
+  // Extra kolommen voor de rekenroute: onder de reactiepijl en rechts van het neerslag.
+  function kolommenVan(z) {
+    return [`${z.nc} ${ionHTML(z.c)}(aq)`, `+ ${z.na} ${ionHTML(z.a)}(aq)`, '→', `1 ${fHTML(z.formule)}(s)`, ''];
   }
-  const verhoudingRij = (z, invullen) => ({
-    label: 'verhouding',
-    cellen: invullen
-      ? [heel(`Verhouding ${z.c.n[0]}`, z.nc), heel(`Verhouding ${z.a.n[0]}`, z.na), heel('Verhouding neerslag', 1)]
-      : [vast(String(z.nc)), vast(String(z.na)), vast('1')],
-  });
-  const VERHOUDING_HINT = 'De verhouding lees je af aan de coëfficiënten in de neerslagvergelijking (schrijf ook de 1 op).';
+  const pijlRechts = (onder) => ({ tekst: `<span class="pijl">→</span><small>${onder}</small>`, klasse: 'route' });
+  const pijlOmhoog = () => ({ tekst: '<span class="pijl">↑</span><small>× molmassa</small>', klasse: 'route', rowspan: 3 });
+  const LEEG = () => [null, null, null, null];
 
   // ---------------------------------------------------------------------------
   // Opgaven in mol
@@ -350,14 +348,18 @@
     const g = nN * Mn;
 
     stappen.push(tabelStap({
-      vraag: 'Vul onder de neerslagvergelijking de verhouding en het aantal mol ionen in.',
-      boven: vglBoven(z), kolommen: kolommenVan(z),
-      rijen: [verhoudingRij(z, true), { label: 'mol', cellen: [molCel(z.c, iC), molCel(z.a, iA), vast('')] }],
-      hint: `${VERHOUDING_HINT} Het aantal mol van een ion haal je uit de verhoudingstabel en de oplosvergelijking.`,
-      uitwerking: `Verhouding ${z.nc} : ${z.na} : 1.` +
+      vraag: 'Zet de neerslagvergelijking in de tabel en vul het aantal mol ionen in.',
+      kolommen: kolommenVan(z), klasse: 'reactie',
+      rijen: [
+        { label: 'massa (g)', cellen: [...LEEG(), null] },
+        { label: 'molmassa (g/mol)', cellen: LEEG().concat([null]) },
+        { label: 'mol', cellen: [molCel(z.c, iC), molCel(z.a, iA), null, null, null] },
+      ],
+      hint: 'Het aantal mol van een ion haal je uit de verhoudingstabel en de oplosvergelijking: hoeveel van dat ion zit er in één eenheid zout?',
+      uitwerking: `Verhouding in de vergelijking: ${z.nc} : ${z.na} : 1.` +
         (iC ? `<br>${getal(iC.nZout)} mol ${fHTML(iC.zout.formule)} geeft ${iC.k > 1 ? tex(`${iC.k} \\times ${TG(iC.nZout)}`) + ' = ' : ''}<b>${getal(iC.n)} mol ${ionHTML(z.c)}</b>` : '') +
         (iA ? `<br>${getal(iA.nZout)} mol ${fHTML(iA.zout.formule)} geeft ${iA.k > 1 ? tex(`${iA.k} \\times ${TG(iA.nZout)}`) + ' = ' : ''}<b>${getal(iA.n)} mol ${ionHTML(z.a)}</b>` : ''),
-      kort: `${z.nc} : ${z.na} : 1` + (iC ? `; ${getal(iC.n)} mol ${ionHTML(z.c)}` : '') + (iA ? `; ${getal(iA.n)} mol ${ionHTML(z.a)}` : ''),
+      kort: `mol` + (iC ? `: ${getal(iC.n)} mol ${ionHTML(z.c)}` : '') + (iA ? `; ${getal(iA.n)} mol ${ionHTML(z.a)}` : ''),
     }));
 
     if (beperkendVraag) {
@@ -367,7 +369,7 @@
         keuzes: [ionHTML(z.c), ionHTML(z.a)],
         kort: `${ionHTML(bep === iC ? z.c : z.a)} is beperkend`,
         hint: `Reken met de verhouding: hoeveel mol ${ionHTML(z.a)} heb je nodig voor ${getal(iC.n)} mol ${ionHTML(z.c)}?`,
-        uitwerking: `Voor ${getal(iC.n)} mol ${ionHTML(z.c)} is ${tex(`\\dfrac{${z.na}}{${z.nc}} \\times ${TG(iC.n)} = ${TG(nodigA)}`)} mol ${ionHTML(z.a)} nodig. Er is ${getal(iA.n)} mol, dus ` +
+        uitwerking: `Voor ${getal(iC.n)} mol ${ionHTML(z.c)} is ${z.na === z.nc ? `(verhouding 1 : 1) ${getal(nodigA)}` : tex(`\\dfrac{${z.na}}{${z.nc}} \\times ${TG(iC.n)} = ${TG(nodigA)}`)} mol ${ionHTML(z.a)} nodig. Er is ${getal(iA.n)} mol, dus ` +
           (katBep ? `genoeg: <b>${ionHTML(z.c)} is beperkend</b>.` : `te weinig: <b>${ionHTML(z.a)} is beperkend</b>.`),
         controleer(i) {
           if ((i === 0) === katBep) return { ok: true };
@@ -382,23 +384,22 @@
       return vast(info === bep ? `<u>${t}</u>` : t);
     };
     stappen.push(tabelStap({
-      vraag: 'Reken in de tabel uit hoeveel mol neerslag er ontstaat, en hoeveel gram dat is.',
-      boven: vglBoven(z), kolommen: kolommenVan(z),
+      vraag: 'Volg de rekenroute in de tabel: hoeveel mol neerslag ontstaat er, en hoeveel gram is dat?',
+      kolommen: kolommenVan(z), klasse: 'reactie',
       rijen: [
-        verhoudingRij(z, false),
-        { label: 'mol', cellen: [molVast(z.c, iC), molVast(z.a, iA), invul('Mol neerslag', { waarde: nN, eenheid: 'mol', fouten: [
+        { label: 'massa (g)', cellen: [null, null, null, invul('Massa neerslag', { waarde: g, eenheid: 'g', eind: true, fouten: [
+          { waarde: nN, msg: 'Dit is het aantal mol. Vermenigvuldig met de molmassa.' },
+          nOver !== null && { waarde: nOver * Mn, msg: 'Je rekent met het ion dat in overmaat is. Reken met de beperkende stof.' },
+          { waarde: nN / Mn, msg: 'Vermenigvuldig met de molmassa, niet delen.' },
+        ] }), pijlOmhoog()] },
+        { label: 'molmassa (g/mol)', cellen: [null, null, null, invul('Molmassa', { waarde: Mn, eenheid: 'g/mol', tol: 0.01, fouten: [] })] },
+        { label: 'mol', cellen: [molVast(z.c, iC), molVast(z.a, iA), pijlRechts(kBep > 1 ? `× 1/${kBep}` : '× 1'), invul('Mol neerslag', { waarde: nN, eenheid: 'mol', fouten: [
           nOver !== null && { waarde: nOver, msg: 'Je rekent met het ion dat in overmaat is. Reken met de beperkende stof (onderstreept).' },
           kBep > 1 && { waarde: bep.n, msg: `Gebruik de verhouding: ${kBep} ${ionHTML(katBep ? z.c : z.a)} geeft 1 ${fHTML(z.formule)}.` },
           kBep > 1 && { waarde: bep.n * kBep, msg: `Andersom: ${kBep} ${ionHTML(katBep ? z.c : z.a)} geeft samen 1 ${fHTML(z.formule)}. Delen dus.` },
         ] })] },
-        { label: 'g/mol', cellen: [null, null, invul('Molaire massa', { waarde: Mn, eenheid: 'g/mol', tol: 0.01, fouten: [] })] },
-        { label: 'gram', cellen: [null, null, invul('Massa neerslag', { waarde: g, eenheid: 'g', eind: true, fouten: [
-          { waarde: nN, msg: 'Dit is het aantal mol. Vermenigvuldig met de molaire massa.' },
-          nOver !== null && { waarde: nOver * Mn, msg: 'Je rekent met het ion dat in overmaat is. Reken met de beperkende stof.' },
-          { waarde: nN / Mn, msg: 'Vermenigvuldig met de molaire massa, niet delen.' },
-        ] })] },
       ],
-      hint: `Reken met de beperkende stof${nOver === null ? ' (het andere ion is in overmaat)' : ''} en de verhouding. Molaire massa: Binas tabel 99. ${tex('m = n \\cdot M')}.`,
+      hint: `Rekenroute: van mol beperkende stof${nOver === null ? ' (het andere ion is in overmaat)' : ' (onderstreept)'} via de verhouding naar mol neerslag, dan × molmassa naar massa. Molmassa: Binas tabel 99.`,
       uitwerking: `${kBep > 1 ? tex(`\\dfrac{${TG(bep.n)}}{${kBep}} = ${TG(nN)}`) : getal(nN)} mol ${fHTML(z.formule)} (uit ${getal(bep.n)} mol ${ionHTML(katBep ? z.c : z.a)}, de beperkende stof)<br>` +
         `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>${tex(`m = n \\cdot M = ${TG(nN)} \\times ${tx(mm(z.formule))}`)} = <b>${getal(g)} g</b>`,
       kort: `${getal(nN)} mol = ${getal(g)} g ${fHTML(z.formule)}`,

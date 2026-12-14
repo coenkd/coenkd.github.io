@@ -118,3 +118,11 @@ body .katex:has(.mfrac), body .katex:has(.sqrt) { display: inline-block; margin:
 .uitleg, .smaak li, .feedback { line-height: 1.6; }
 .uitleg .rekentabel { margin: .4rem 0 .6rem; }
 .uitleg .rekentabel th, .uitleg .rekentabel td { min-width: 5.5rem; padding: .2rem .5rem; }
+
+/* Reactietabel: kop = reactievergelijking; pijlen voor de rekenroute */
+.rekentabel.reactie thead th { font-weight: 500; white-space: nowrap; }
+.rekentabel.reactie td.rijlabel { white-space: nowrap; }
+.rekentabel td.route { min-width: 3.2rem; color: var(--accent); line-height: 1.1; }
+.rekentabel td.route .pijl { display: block; font-size: 1.4rem; font-weight: 600; }
+.rekentabel td.route small { display: block; font-size: .78rem; white-space: nowrap; }
+.rekentabel.reactie th:nth-child(4), .rekentabel.reactie th:last-child { min-width: 2.5rem; }
