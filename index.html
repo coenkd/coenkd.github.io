@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesmateriaal – startpagina</title>
+  <meta name="description" content="Startpagina met online lesmodules voor leerlingen.">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1d2330;
+      --muted: #5b6475;
+      --border: #e2e5eb;
+      --accent: #2f5fd0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171d;
+        --card: #1d2129;
+        --text: #e8ebf1;
+        --muted: #9aa3b2;
+        --border: #2c323d;
+        --accent: #7ea2ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 2rem; margin: 0 0 .25rem; }
+    .intro { color: var(--muted); margin: 0 0 2.5rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    a.tile {
+      display: block;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.25rem 1.1rem;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color .15s, transform .15s;
+    }
+    a.tile:hover, a.tile:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+    a.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .vak {
+      font-size: .75rem; font-weight: 600; letter-spacing: .05em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .tile h2 { font-size: 1.2rem; margin: .3rem 0 .4rem; }
+    .tile p { margin: 0; color: var(--muted); font-size: .95rem; }
+    footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lesmateriaal</h1>
+    <p class="intro">Kies hieronder de module waar je mee bezig bent.</p>
+
+    <!-- Nieuwe module toevoegen: kopieer één <a class="tile">…</a>-blok en pas link en tekst aan. -->
+    <div class="grid">
+      <a class="tile" href="/Astro-online/">
+        <span class="vak">NLT</span>
+        <h2>Astrobiologie</h2>
+        <p>Online module over leven in het heelal.</p>
+      </a>
+
+      <a class="tile" href="/PWS2120/">
+        <span class="vak">Profielwerkstuk</span>
+        <h2>PWS2120</h2>
+        <p>Leerlingmateriaal voor het profielwerkstuk.</p>
+      </a>
+    </div>
+
+    <footer>Mis je een module of werkt een link niet? Laat het je docent weten.</footer>
+  </main>
+</body>
+</html>
