@@ -468,13 +468,13 @@
   // ---------------------------------------------------------------------------
 
   const SOORTEN = {
-    ion: { titel: 'Samengestelde ionen', kort: 'Ionen (66B)' },
-    naamformule: { titel: 'Naam → formule', kort: 'Naam → formule' },
-    formulenaam: { titel: 'Formule → naam', kort: 'Formule → naam' },
-    oplosbaar: { titel: 'Oplosbaarheid', kort: 'Oplosbaarheid (45A)' },
-    oplos: { titel: 'Oplosvergelijking', kort: 'Oplosvergelijking' },
-    indamp: { titel: 'Indampvergelijking', kort: 'Indampvergelijking' },
-    neerslag: { titel: 'Neerslagreactie', kort: 'Neerslag' },
+    ion: { titel: 'Samengestelde ionen', kort: 'Ionen (66B)', groep: 'Zouten' },
+    naamformule: { titel: 'Naam → formule', kort: 'Naam → formule', groep: 'Zouten' },
+    formulenaam: { titel: 'Formule → naam', kort: 'Formule → naam', groep: 'Zouten' },
+    oplosbaar: { titel: 'Oplosbaarheid', kort: 'Oplosbaarheid (45A)', groep: 'Zouten' },
+    oplos: { titel: 'Oplosvergelijking', kort: 'Oplosvergelijking', groep: 'Zouten' },
+    indamp: { titel: 'Indampvergelijking', kort: 'Indampvergelijking', groep: 'Zouten' },
+    neerslag: { titel: 'Neerslagreactie', kort: 'Neerslag', groep: 'Zouten' },
   };
 
   const SAMENGESTELD = [kation('NH4'), ...ANIONEN.filter(a => isSamengesteld(a.f))];
@@ -715,44 +715,40 @@
     };
   }
 
-  function maakNeerslagVraag() {
+  // Getypt "geen neerslag" (of iets vergelijkbaars) telt als de knop Geen neerslag.
+  function isGeenNeerslag(inv) {
+    if (inv === true) return true;
+    const t = normTekens(inv).toLowerCase().replace(/[.!]/g, ' ').replace(/\s+/g, ' ').trim();
+    return /^(er (ontstaat|komt|is|vormt zich|treedt) )?(geen|nee)( (neerslag|reactie|neerslagreactie))?( (op|ontstaat|op ?treedt))?$/.test(t)
+      || /^geen neerslag/.test(t);
+  }
+
+  // Kies twee goed oplosbare zouten om te mengen. wilNeerslag: precies één neerslag, anders geen.
+  function kiesMengsel(wilNeerslag) {
     const oplosbaar = TABEL_ZOUTEN.filter(t => t.opl === 'g').map(t => t.z);
-    const wilNeerslag = Math.random() < 0.75;
-    let z1, z2, x1, x2;
-    for (let i = 0; i < 2000; i++) {
-      z1 = kies(oplosbaar); z2 = kies(oplosbaar);
+    for (let i = 0; i < 5000; i++) {
+      const z1 = kies(oplosbaar), z2 = kies(oplosbaar);
       if (z1.c.f === z2.c.f || z1.a.id === z2.a.id) continue;
       const o1 = oplosbaarheid(z1.c.id, z2.a.id), o2 = oplosbaarheid(z2.c.id, z1.a.id);
       if (!/^[gs]$/.test(o1) || !/^[gs]$/.test(o2)) continue;
       const n = (o1 === 's') + (o2 === 's');
       if (n === 2 || (n === 1) !== wilNeerslag) continue;
-      x1 = { z: maakZout(z1.c, z2.a), opl: o1 };
-      x2 = { z: maakZout(z2.c, z1.a), opl: o2 };
-      break;
-    }
-    const neerslag = [x1, x2].find(x => x.opl === 's');
-    const ander = [x1, x2].find(x => x.opl === 'g');
-    const ionen = [z1.c, z1.a, z2.c, z2.a];
-    const vraag = `Je voegt een oplossing van <b>${z1.naam}</b> bij een oplossing van <b>${z2.naam}</b>. ` +
-      'Geef de vergelijking van de neerslagreactie. Ontstaat er geen neerslag? Klik dan op <i>Geen neerslag</i>.';
-    const ionLijst = ionen.map(i => ionHTML(i)).join(', ');
-    const combi = [x1, x2].map(x => `${fHTML(x.z.formule)}: <b>${x.opl}</b>`).join(' en ');
-    const hint = 'Schrijf op welke ionen er in de twee oplossingen zitten. Zoek in Binas tabel 45A of een van de nieuwe combinaties slecht oplosbaar (s) is.';
-
-    if (!neerslag) {
+      const x1 = { z: maakZout(z1.c, z2.a), opl: o1 };
+      const x2 = { z: maakZout(z2.c, z1.a), opl: o2 };
+      const neerslag = [x1, x2].find(x => x.opl === 's');
       return {
-        soort: 'neerslag', invoer: 'vergelijking', geenKnop: true, vraag, hint,
-        placeholder: 'bijv. Ag+(aq) + Cl-(aq) -> AgCl(s)',
-        uitwerking: `<ol><li>Ionen in de oplossingen: ${ionLijst}.</li>
-          <li>Nieuwe combinaties (Binas 45A): ${combi}.</li>
-          <li>Beide zijn goed oplosbaar, dus er ontstaat <b>geen neerslag</b>.</li></ol>`,
-        controleer(inv) {
-          if (inv === true) return { ok: true };
-          return { ok: false, msg: 'Kijk nog eens in Binas tabel 45A: is een van de nieuwe combinaties van ionen wel slecht oplosbaar?' };
-        },
+        z1, z2, x1, x2,
+        neerslag: neerslag ? neerslag.z : null,
+        ander: [x1, x2].find(x => x.opl === 'g').z,
+        ionen: [z1.c, z1.a, z2.c, z2.a],
       };
     }
-    const z = neerslag.z;
+    throw new Error('geen mengsel gevonden');
+  }
+
+  // Verwachte neerslagvergelijking en bijbehorende feedback voor een mengsel met neerslag.
+  function neerslagCheck(m) {
+    const { z1, z2, neerslag: z, ander, ionen } = m;
     const verwacht = {
       L: [{ coef: z.nc, f: z.c.f, q: z.c.q, fase: 'aq' }, { coef: z.na, f: z.a.f, q: z.a.q, fase: 'aq' }],
       R: [{ coef: 1, f: z.formule, q: 0, fase: 's' }],
@@ -766,14 +762,45 @@
       if (trib.length) {
         return `${trib.map(i => ionHTML(i)).join(' en ')} ${trib.length > 1 ? 'reageren' : 'reageert'} niet mee: dat ${trib.length > 1 ? 'zijn tribune-ionen' : 'is een tribune-ion'}. Die laat je weg uit de vergelijking.`;
       }
-      if (R.some(d => d.q === 0 && canon(d.f) === canon(ander.z.formule))) {
-        return `${ander.z.naam} is goed oplosbaar en slaat dus niet neer. Welke andere combinatie van ionen is slecht oplosbaar (Binas 45A)?`;
+      if (R.some(d => d.q === 0 && canon(d.f) === canon(ander.formule))) {
+        return `${ander.naam} is goed oplosbaar en slaat dus niet neer. Welke andere combinatie van ionen is slecht oplosbaar (Binas 45A)?`;
       }
       if (!R.some(d => d.q === 0 && canon(d.f) === canon(z.formule))) {
         return 'Rechts staat het zout dat neerslaat, als vaste stof (s). Welke combinatie van ionen is slecht oplosbaar?';
       }
       return null;
     }
+    const controleer = inv => {
+      if (isGeenNeerslag(inv)) return { ok: false, msg: 'Er ontstaat wel een neerslag. Zoek in Binas tabel 45A welke nieuwe combinatie van ionen slecht oplosbaar is.' };
+      return controleerVergelijking(inv, verwacht, extra);
+    };
+    return { verwacht, tribune, controleer };
+  }
+
+  function maakNeerslagVraag() {
+    const m = kiesMengsel(Math.random() < 0.75);
+    const { z1, z2, x1, x2, ionen } = m;
+    const vraag = `Je voegt een oplossing van <b>${z1.naam}</b> bij een oplossing van <b>${z2.naam}</b>. ` +
+      'Geef de vergelijking van de neerslagreactie. Ontstaat er geen neerslag? Klik dan op <i>Geen neerslag</i> of typ <i>geen neerslag</i>.';
+    const ionLijst = ionen.map(i => ionHTML(i)).join(', ');
+    const combi = [x1, x2].map(x => `${fHTML(x.z.formule)}: <b>${x.opl}</b>`).join(' en ');
+    const hint = 'Schrijf op welke ionen er in de twee oplossingen zitten. Zoek in Binas tabel 45A of een van de nieuwe combinaties slecht oplosbaar (s) is.';
+
+    if (!m.neerslag) {
+      return {
+        soort: 'neerslag', invoer: 'vergelijking', geenKnop: true, vraag, hint,
+        placeholder: 'bijv. Ag+(aq) + Cl-(aq) -> AgCl(s)',
+        uitwerking: `<ol><li>Ionen in de oplossingen: ${ionLijst}.</li>
+          <li>Nieuwe combinaties (Binas 45A): ${combi}.</li>
+          <li>Beide zijn goed oplosbaar, dus er ontstaat <b>geen neerslag</b>.</li></ol>`,
+        controleer(inv) {
+          if (isGeenNeerslag(inv)) return { ok: true };
+          return { ok: false, msg: 'Kijk nog eens in Binas tabel 45A: is een van de nieuwe combinaties van ionen wel slecht oplosbaar?' };
+        },
+      };
+    }
+    const z = m.neerslag;
+    const { verwacht, tribune, controleer } = neerslagCheck(m);
     return {
       soort: 'neerslag', invoer: 'vergelijking', geenKnop: true, vraag, hint,
       placeholder: 'bijv. Ag+(aq) + Cl-(aq) -> AgCl(s)',
@@ -781,10 +808,7 @@
         <li>Nieuwe combinaties (Binas 45A): ${combi}.</li>
         <li>${fHTML(z.formule)} slaat neer. ${tribune.map(i => ionHTML(i)).join(' en ')} zijn tribune-ionen: die laat je weg.</li>
         <li><b>${vglHTML(verwacht.L, verwacht.R)}</b></li></ol>`,
-      controleer(inv) {
-        if (inv === true) return { ok: false, msg: 'Er ontstaat wel een neerslag. Zoek in Binas tabel 45A welke nieuwe combinatie van ionen slecht oplosbaar is.' };
-        return controleerVergelijking(inv, verwacht, extra);
-      },
+      controleer,
     };
   }
 
@@ -822,7 +846,8 @@
   const api = {
     KATIONEN, ANIONEN, OPL_RIJEN, OPL_KOLOMMEN, SOORTEN, MAKERS, TABEL_ZOUTEN, PAREN,
     kation, anion, maakZout, telAtomen, parseVergelijking, parseKant, controleerVergelijking,
-    voorbeeld, normFormule, fHTML, ionHTML,
+    voorbeeld, normFormule, normTekens, fHTML, ionHTML, vglHTML, ladingTekst, ionNaam, canon, kies,
+    kiesMengsel, neerslagCheck, isGeenNeerslag, isSamengesteld, oplosbaarheid,
     maak(soort) { return MAKERS[soort](); },
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
