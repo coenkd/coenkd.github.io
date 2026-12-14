@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oefenen met zouten – Scheikunde</title>
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    main { max-width: 760px; }
+    .ok-kleur { --ok: #1f8a4c; --fout: #c0392b; }
+    @media (prefers-color-scheme: dark) { .ok-kleur { --ok: #5fd38d; --fout: #ff7b6b; } }
+
+    .kiezer { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+    .chip { position: relative; }
+    .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+    .chip span {
+      display: inline-block; padding: .35rem .8rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: .9rem; user-select: none;
+    }
+    .chip input:checked + span { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .kaart {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.5rem; margin-bottom: 1.25rem;
+    }
+    .soort { font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+    .vraag { font-size: 1.15rem; margin: .4rem 0 1rem; }
+    #invoer {
+      width: 100%; font: inherit; font-size: 1.1rem; padding: .6rem .75rem;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
+    }
+    #invoer:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+    .voorbeeld { min-height: 1.8rem; margin: .4rem 0 .2rem; font-size: 1.15rem; }
+    .voorbeeld:not(:empty)::before { content: "Zo lees ik het: "; color: var(--muted); font-size: .85rem; }
+    .hulp { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
+    .hulp[hidden], [hidden] { display: none !important; }
+    .hulp button { font: inherit; font-size: .9rem; padding: .2rem .6rem; }
+
+    button {
+      font: inherit; padding: .5rem 1rem; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    button:hover { border-color: var(--accent); }
+    button.hoofd { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    @media (prefers-color-scheme: dark) { button.hoofd { color: #10131a; } }
+    button[hidden] { display: none; }
+    .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .keuzes { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .keuzes button { min-width: 10rem; }
+
+    .feedback { margin-top: 1rem; padding: .75rem 1rem; border-radius: 8px; display: none; }
+    .feedback.goed { display: block; border: 1px solid var(--ok); color: var(--ok); }
+    .feedback.fout { display: block; border: 1px solid var(--fout); color: var(--text); }
+    .feedback.fout::before { content: "✗ "; color: var(--fout); font-weight: 700; }
+    .feedback.goed::before { content: "✓ "; font-weight: 700; }
+    .uitleg { margin-top: 1rem; padding: .75rem 1rem; border-radius: 8px; background: var(--bg); display: none; }
+    .uitleg.zichtbaar { display: block; }
+    .uitleg ol { margin: .25rem 0; padding-left: 1.25rem; }
+    .uitleg .kop { font-weight: 600; font-size: .85rem; color: var(--muted); }
+
+    .score { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; color: var(--muted); font-size: .95rem; }
+    .score b { color: var(--text); }
+    .score button { font-size: .8rem; padding: .2rem .6rem; }
+    details { margin-top: 1.5rem; color: var(--muted); }
+    details summary { cursor: pointer; color: var(--text); }
+    details code { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 0 .3rem; }
+    details li { margin: .2rem 0; }
+  </style>
+</head>
+<body class="ok-kleur">
+  <main>
+    <a class="terug" href="../index.html">← Scheikunde</a>
+    <h1>Oefenen met zouten</h1>
+    <p class="intro">Houd je Binas erbij: tabel 45A (oplosbaarheid) en tabel 66B (samengestelde ionen).</p>
+
+    <div class="kiezer" id="kiezer" role="group" aria-label="Soorten opgaven"></div>
+
+    <section class="kaart" aria-live="polite">
+      <div class="soort" id="soort"></div>
+      <div class="vraag" id="vraag"></div>
+
+      <div id="invoerblok">
+        <input id="invoer" aria-label="Antwoord" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="hulp" id="hulp">
+          <button type="button" data-tekst=" → ">→</button>
+          <button type="button" data-tekst=" + ">+</button>
+          <button type="button" data-tekst="(s)">(s)</button>
+          <button type="button" data-tekst="(aq)">(aq)</button>
+        </div>
+        <div class="voorbeeld" id="voorbeeld"></div>
+      </div>
+      <div class="keuzes" id="keuzes"></div>
+
+      <div class="knoppen">
+        <button class="hoofd" id="controleer" type="button">Controleer</button>
+        <button id="geen" type="button" hidden>Geen neerslag</button>
+        <button id="hint" type="button">Hint</button>
+        <button id="toon" type="button">Uitwerking</button>
+        <button class="hoofd" id="volgende" type="button" hidden>Volgende vraag →</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="uitleg" id="uitleg"></div>
+    </section>
+
+    <div class="score">
+      <span id="score"></span>
+      <button type="button" id="reset">Score wissen</button>
+    </div>
+
+    <details>
+      <summary>Hoe typ ik formules en vergelijkingen?</summary>
+      <ul>
+        <li>Cijfers typ je gewoon: <code>CaCl2</code> wordt CaCl<sub>2</sub>.</li>
+        <li>Een lading typ je achter het ion: <code>Na+</code>, <code>Ca2+</code>, <code>Cl-</code>, <code>SO4 2-</code> (of <code>SO4^2-</code>).</li>
+        <li>Een pijl typ je als <code>-&gt;</code>. Een coëfficiënt zet je ervoor: <code>2 Cl-</code>.</li>
+        <li>Toestanden: <code>(s)</code> vast, <code>(aq)</code> opgelost.</li>
+        <li>Onder het invoervak zie je hoe je antwoord gelezen wordt. Klopt dat niet, typ dan bijvoorbeeld een spatie of ^ vóór de lading.</li>
+        <li>Druk op Enter om te controleren, en daarna nog eens voor de volgende vraag.</li>
+      </ul>
+    </details>
+
+    <footer>Zie je een fout in een opgave? Laat het je docent weten.</footer>
+  </main>
+
+  <script src="zouten.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
