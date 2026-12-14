@@ -54,12 +54,12 @@
     { id: 'HPO4', f: 'HPO4', q: -2, n: ['waterstoffosfaat', 'monowaterstoffosfaat'], alleenMet: ALKALI_AARD },
     { id: 'H2PO4', f: 'H2PO4', q: -1, n: ['diwaterstoffosfaat'], alleenMet: ALKALI_AARD },
     { id: 'Ac', f: 'CH3COO', q: -1, n: ['acetaat', 'ethanoaat'], alt: ['C2H3O2', 'CH3CO2'] },
-    { id: 'C2O4', f: 'C2O4', q: -2, n: ['oxalaat', 'ethaandioaat'], alleenMet: ALKALI_AARD },
-    { id: 'MnO4', f: 'MnO4', q: -1, n: ['permanganaat'], alleenMet: ALKALI },
-    { id: 'CrO4', f: 'CrO4', q: -2, n: ['chromaat'], alleenMet: ALKALI },
+    { id: 'C2O4', f: 'C2O4', q: -2, n: ['oxalaat', 'ethaandioaat'], alleenMet: [...ALKALI_AARD, 'Fe2', 'Zn', 'Pb', 'Ag', 'Cu2'] },
+    { id: 'MnO4', f: 'MnO4', q: -1, n: ['permanganaat'], alleenMet: [...ALKALI, 'Ca', 'Ba', 'Ag'] },
+    { id: 'CrO4', f: 'CrO4', q: -2, n: ['chromaat'], alleenMet: [...ALKALI, 'Ag', 'Ba', 'Pb', 'Ca', 'Mg', 'Zn'] },
     { id: 'Cr2O7', f: 'Cr2O7', q: -2, n: ['dichromaat'], alleenMet: ALKALI },
-    { id: 'S2O3', f: 'S2O3', q: -2, n: ['thiosulfaat'], alleenMet: ALKALI },
-    { id: 'CN', f: 'CN', q: -1, n: ['cyanide'], alleenMet: ALKALI },
+    { id: 'S2O3', f: 'S2O3', q: -2, n: ['thiosulfaat'], alleenMet: [...ALKALI, 'Ba', 'Ca', 'Mg'] },
+    { id: 'CN', f: 'CN', q: -1, n: ['cyanide'], alleenMet: [...ALKALI, 'Ag', 'Zn'] },
   ];
 
   // Oplosbaarheid, vergelijkbaar met Binas tabel 45A.
@@ -435,11 +435,17 @@
     if (o === 'g' || o === 's') TABEL_ZOUTEN.push({ z: maakZout(kation(cid), anion(aid)), opl: o });
   }
 
+  // Veelvoorkomende samengestelde ionen tellen dubbel; de rest (chromaat, permanganaat, …) komt af en toe.
+  const VAAK = ['OH', 'NO3', 'SO4', 'CO3', 'PO4', 'Ac'];
   function kiesPaar() {
-    // De helft van de keren een samengesteld negatief ion.
+    // De helft van de keren een samengesteld negatief ion. Kies dan eerst het ion, daarna het positieve ion:
+    // anders komen ionen die met weinig positieve ionen een zout vormen (zoals chromaat) bijna nooit voor.
     const samen = Math.random() < 0.5;
-    const pool = PAREN.filter(([, a]) => isSamengesteld(a.f) === samen);
-    return kies(pool);
+    if (!samen) return kies(PAREN.filter(([, a]) => !isSamengesteld(a.f)));
+    const ionen = [...new Set(PAREN.filter(([, a]) => isSamengesteld(a.f)).map(([, a]) => a))];
+    const gewogen = ionen.flatMap(a => VAAK.includes(a.id) ? [a, a] : [a]);
+    const a = kies(gewogen);
+    return kies(PAREN.filter(([, b]) => b === a));
   }
 
   function normNaam(s) {
@@ -661,8 +667,19 @@
   }
 
   // Oplosvergelijking, of bij indampen=true de indampvergelijking (omgekeerd).
+  // Natrium-, kalium- en ammoniumzouten lossen altijd goed op: zo komen ook ionen die niet in
+  // tabel 45A staan (permanganaat, dichromaat, …) af en toe in een oplos- of indampvergelijking.
+  const BIJZONDER = ['MnO4', 'Cr2O7', 'CrO4', 'S2O3', 'C2O4', 'HCO3', 'HSO4', 'HPO4', 'H2PO4', 'SO3', 'NO2', 'CN'];
+  function kiesOplosbaarZout() {
+    if (Math.random() < 0.25) {
+      const a = anion(kies(BIJZONDER));
+      return maakZout(kation(kies(['Na', 'K', 'NH4'])), a);
+    }
+    return kies(TABEL_ZOUTEN.filter(t => t.opl === 'g')).z;
+  }
+
   function maakOplosVraag(indampen) {
-    const { z } = kies(TABEL_ZOUTEN.filter(t => t.opl === 'g'));
+    const z = kiesOplosbaarZout();
     const { c, a } = z;
     const zout = [{ coef: 1, f: z.formule, q: 0, fase: 's' }];
     const ionen = [{ coef: z.nc, f: c.f, q: c.q, fase: 'aq' }, { coef: z.na, f: a.f, q: a.q, fase: 'aq' }];

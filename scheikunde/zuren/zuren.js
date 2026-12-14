@@ -60,17 +60,45 @@
   const C2 = [0.10, 0.050, 0.020, 0.010, 0.0050, 0.0020, 0.025, 0.15, 0.20, 0.030];
 
   // Zwakke zuren. binas: Kz staat in Binas tabel 49; anders wordt Kz gegeven.
-  const AZIJN = { naam: 'azijnzuur', ha: 'CH<sub>3</sub>COOH', a: 'CH<sub>3</sub>COO<sup>−</sup>', Kz: 1.8e-5, binas: true, zout: 'natriumacetaat', M: 60.05 };
+  const AZIJN = { naam: 'azijnzuur', ha: 'CH<sub>3</sub>COOH', a: 'CH<sub>3</sub>COO<sup>−</sup>', Kz: 1.7e-5, Kb: 5.8e-10, binas: true, zout: 'natriumacetaat', M: 60.05 };
   function zwakZuur() {
     return kies([
       AZIJN,
       AZIJN,
-      { naam: 'melkzuur', ha: 'HL', a: 'L<sup>−</sup>', Kz: 1.4e-4, binas: false, zout: 'natriumlactaat', noot: ' (notatie HL)' },
+      { naam: 'methaanzuur', ha: 'HCOOH', a: 'HCOO<sup>−</sup>', Kz: 1.8e-4, Kb: 5.6e-11, binas: true, zout: 'natriummethanoaat' },
+      { naam: 'waterstofcyanide', ha: 'HCN', a: 'CN<sup>−</sup>', Kz: 6.1e-10, Kb: 1.6e-5, binas: true, zout: 'kaliumcyanide' },
+      { naam: 'waterstoffluoride', ha: 'HF', a: 'F<sup>−</sup>', Kz: 6.3e-4, Kb: 1.6e-11, binas: true, zout: 'natriumfluoride' },
+      { naam: 'hypochlorigzuur', ha: 'HClO', a: 'ClO<sup>−</sup>', Kz: 4.0e-8, Kb: 2.5e-7, binas: true, zout: 'natriumhypochloriet' },
+      kies([
+        { naam: 'melkzuur', ha: 'CH<sub>3</sub>CHOHCOOH', a: 'CH<sub>3</sub>CHOHCOO<sup>−</sup>', Kz: 1.4e-4, Kb: 7.2e-11, binas: true, zout: 'natriumlactaat' },
+        { naam: 'benzeencarbonzuur', ha: 'C<sub>6</sub>H<sub>5</sub>COOH', a: 'C<sub>6</sub>H<sub>5</sub>COO<sup>−</sup>', Kz: 6.3e-5, Kb: 1.6e-10, binas: true, zout: 'natriumbenzoaat' },
+        { naam: 'propaanzuur', ha: 'CH<sub>3</sub>CH<sub>2</sub>COOH', a: 'CH<sub>3</sub>CH<sub>2</sub>COO<sup>−</sup>', Kz: 1.4e-5, Kb: 7.4e-10, binas: true, zout: 'natriumpropanoaat' },
+        { naam: 'salpeterigzuur', ha: 'HNO<sub>2</sub>', a: 'NO<sub>2</sub><sup>−</sup>', Kz: 5.6e-4, Kb: 1.8e-11, binas: true, zout: 'natriumnitriet' },
+      ]),
+      // Af en toe een zuur dat niet in Binas staat (K_z gegeven).
       { naam: 'een zwak zuur HA', ha: 'HA', a: 'A<sup>−</sup>', Kz: kies([1.0e-5, 2.5e-6, 6.3e-5, 1.3e-4, 4.0e-6, 1.0e-6]), binas: false, zout: 'het zout NaA' },
     ]);
   }
-  const AMMONIAK = { naam: 'ammoniak', b: 'NH<sub>3</sub>', bh: 'NH<sub>4</sub><sup>+</sup>', Kb: 1.8e-5, binas: true, zout: 'ammoniumchloride', M: 17.03 };
+  // Zouten met een zwakke base (het positieve ion doet niets). K_z en K_b uit Binas 7e editie, tabel 49.
+  const ZOUT_BASEN = [
+    { zout: 'natriumacetaat', ion: 'acetaation', b: AZIJN.a, bh: AZIJN.ha, zuur: 'azijnzuur', Kz: 1.7e-5, Kb: 5.8e-10, rest: 'Na<sup>+</sup>' },
+    { zout: 'kaliumcyanide', ion: 'cyanide-ion', b: 'CN<sup>−</sup>', bh: 'HCN', zuur: 'waterstofcyanide', Kz: 6.1e-10, Kb: 1.6e-5, rest: 'K<sup>+</sup>' },
+    { zout: 'natriumfluoride', ion: 'fluoride-ion', b: 'F<sup>−</sup>', bh: 'HF', zuur: 'waterstoffluoride', Kz: 6.3e-4, Kb: 1.6e-11, rest: 'Na<sup>+</sup>' },
+    { zout: 'natriumcarbonaat', ion: 'carbonaation', b: 'CO<sub>3</sub><sup>2−</sup>', bh: 'HCO<sub>3</sub><sup>−</sup>', zuur: 'het waterstofcarbonaation', Kz: 4.7e-11, Kb: 2.1e-4, rest: 'Na<sup>+</sup>' },
+    { zout: 'natriumhypochloriet', ion: 'hypochlorietion', b: 'ClO<sup>−</sup>', bh: 'HClO', zuur: 'hypochlorigzuur', Kz: 4.0e-8, Kb: 2.5e-7, rest: 'Na<sup>+</sup>' },
+  ];
+  const AMMONIAK = { naam: 'ammoniak', b: 'NH<sub>3</sub>', bh: 'NH<sub>4</sub><sup>+</sup>', Kb: 1.8e-5, Kz: 5.6e-10, binas: true, zout: 'ammoniumchloride', M: 17.03 };
 
+  // Vaardig worden met Binas tabel 49: K_z of K_b eerst zelf opzoeken.
+  const BINAS49 = 'In Binas tabel 49 staan de zuren met hun K<sub>z</sub>, en ernaast de geconjugeerde basen met hun K<sub>b</sub>.';
+  function opzoekStap(naam, formule, soortK, waarde, andere) {
+    const K = soortK === 'z' ? 'K<sub>z</sub>' : 'K<sub>b</sub>';
+    return getalStap({ vraag: `Zoek ${K} van ${naam} (${formule}) op in Binas tabel 49.`, eenheid: '', waarde, ook: [KW / andere], sig: 2,
+      hint: `${BINAS49} Zoek ${formule} op in de kolom met ${soortK === 'z' ? 'zuren' : 'basen'}.`,
+      uitwerking: `Binas tabel 49: ${K}(${formule}) = <b>${sci(waarde, 2)}</b>`,
+      fouten: [{ waarde: andere, msg: `Dat is ${soortK === 'z' ? 'K<sub>b</sub> van de geconjugeerde base' : 'K<sub>z</sub> van het geconjugeerde zuur'}. Je hebt ${K} van ${formule} nodig.` }] });
+  }
+  const kzOpzoeken = z => z.binas ? [opzoekStap(z.naam, z.ha, 'z', z.Kz, z.Kb)] : [];
   const kzTekst = z => z.binas ? `K<sub>z</sub>(${z.naam}) = ${sci(z.Kz, 2)} (Binas tabel 49)` : `K<sub>z</sub> = ${sci(z.Kz, 2)} (gegeven)`;
   const gegevenKz = z => z.binas ? '' : ` Gegeven: K<sub>z</sub> = ${sci(z.Kz, 2)}.`;
 
@@ -270,7 +298,7 @@
   // ---------------------------------------------------------------------------
 
   function maakZwakPH() {
-    const v = kies(['zuur', 'zuur', 'base', 'acetaat', 'ammonium']);
+    const v = kies(['zuur', 'zuur', 'base', 'zout', 'zout', 'ammonium']);
     if (v === 'zuur') {
       const z = zwakZuur();
       const c = kies([0.10, 0.15, 0.20, 0.25, 0.50]);
@@ -279,6 +307,7 @@
         soort: 'zwakph', intro: `Bereken de pH van een ${getal(c, 2)} M oplossing van ${z.naam}.${gegevenKz(z)}`,
         stappen: [
           smaakStap('zwakph', `${cap(z.naam)} is een zwak zuur: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>z</sub>.`),
+          ...kzOpzoeken(z),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
             hint: `${z.ha} + H<sub>2</sub>O ⇌ ${H3O} + ${z.a}. Stel een BOE-schema op. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
             uitwerking: `${boe([z.ha, H3O, z.a], getal(c, 2))}${kzTekst(z)}<br>c ≥ 0,10 M, dus x verwaarlozen naast c: ${tex(`\\dfrac{x^2}{${TG(c, 2)}} = ${T(z.Kz, 2)}`)}<br>${tex(`x = \\sqrt{${T(z.Kz, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
@@ -297,6 +326,7 @@
         soort: 'zwakph', intro: `Bereken de pH van een ${getal(c, 2)} M oplossing van ammoniak.`,
         stappen: [
           smaakStap('zwakph', 'Ammoniak is een zwakke base: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>b</sub>.'),
+          opzoekStap('ammoniak', 'NH<sub>3</sub>', 'b', AMMONIAK.Kb, AMMONIAK.Kz),
           getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
             hint: `NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + ${OH}. BOE-schema met K<sub>b</sub> uit Binas tabel 49. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
             uitwerking: `${boe([b.b, b.bh, OH], getal(c, 2))}K<sub>b</sub>(NH<sub>3</sub>) = 1,8·10<sup>−5</sup> (Binas tabel 49)<br>c ≥ 0,10 M, dus x verwaarlozen: ${tex(`x = \\sqrt{1{,}8 \\cdot 10^{-5} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
@@ -307,13 +337,15 @@
         ],
       };
     }
-    // Zouten: natriumacetaat (zwakke base) of ammoniumchloride (zwak zuur)
-    const acetaat = v === 'acetaat';
-    const K = KW / 1.8e-5;
+    // Zouten: een zout met een zwakke base (acetaat, cyanide, …) of ammoniumchloride (zwak zuur)
+    const isBase = v === 'zout';
+    const zb = isBase ? kies(ZOUT_BASEN) : null;
+    const K = isBase ? zb.Kb : AMMONIAK.Kz;
     let c, intro;
-    const stof = acetaat ? 'natriumacetaat' : 'ammoniumchloride';
-    const stappen = [smaakStap('zwakph', acetaat
-      ? `In natriumacetaat zit de zwakke base ${AZIJN.a} (Na<sup>+</sup> doet niets). Alleen een zwakke base: evenwicht met K<sub>b</sub>.`
+    const stof = isBase ? zb.zout : 'ammoniumchloride';
+    const deeltje = isBase ? zb.b : 'NH<sub>4</sub><sup>+</sup>';
+    const stappen = [smaakStap('zwakph', isBase
+      ? `In ${zb.zout} zit de zwakke base ${zb.b} (${zb.rest} doet niets). Alleen een zwakke base: evenwicht met K<sub>b</sub>.`
       : `In ammoniumchloride zit het zwakke zuur NH<sub>4</sub><sup>+</sup> (Cl<sup>−</sup> doet niets). Alleen een zwak zuur: evenwicht met K<sub>z</sub>.`)];
     if (Math.random() < 0.5) {
       c = kies([0.10, 0.15, 0.20, 0.25, 0.30]);
@@ -323,24 +355,26 @@
       do { n = kies([0.025, 0.030, 0.050, 0.10]); V = kies([100, 200, 250]); } while (n / (V / 1000) < 0.10);
       c = n / (V / 1000);
       intro = `Je lost ${getal(n, 2)} mol ${stof} op in water tot een totaal volume van ${V} mL. Bereken de pH.`;
-      stappen.push(getalStap({ vraag: `Bereken de beginconcentratie ${acetaat ? AZIJN.a : 'NH<sub>4</sub><sup>+</sup>'}.`, eenheid: 'M', waarde: c, sig: 2,
+      stappen.push(getalStap({ vraag: `Bereken de beginconcentratie ${deeltje}.`, eenheid: 'M', waarde: c, sig: 2,
         hint: `${F.cnV}, met V in liter.`, uitwerking: `${tex(`c = \\dfrac{n}{V} = \\dfrac{${TG(n, 2)}}{${TL(V / 1000, 3)}}`)} = <b>${getal(c, 2)} M</b>`,
         fouten: [{ waarde: n / V, msg: 'Reken het volume om naar liter.' }] }));
     }
     const x = losBenaderd(K, c), xb = losExact(K, c);
+    const Kgeg = isBase ? zb.Kz : AMMONIAK.Kb;
     stappen.push(getalStap({
-      vraag: acetaat ? `Bereken K<sub>b</sub> van ${AZIJN.a}.` : 'Bereken K<sub>z</sub> van NH<sub>4</sub><sup>+</sup>.',
-      eenheid: '', waarde: K, sig: 2,
-      hint: acetaat ? `${F.KzKb} voor een zuur-basepaar. K<sub>z</sub>(azijnzuur) staat in Binas tabel 49.` : `${F.KzKb} voor een zuur-basepaar. K<sub>b</sub>(ammoniak) staat in Binas tabel 49.`,
-      uitwerking: `${tex(`K_\\mathrm{${acetaat ? 'b' : 'z'}} = \\dfrac{K_\\mathrm{w}}{K_\\mathrm{${acetaat ? 'z' : 'b'}}} = \\dfrac{1{,}0 \\cdot 10^{-14}}{1{,}8 \\cdot 10^{-5}}`)} = <b>${sci(K, 2)}</b> (staat ook in Binas tabel 49)`,
-      fouten: [{ waarde: 1.8e-5, msg: acetaat ? 'Dat is K<sub>z</sub> van azijnzuur. Voor de base acetaat geldt K<sub>b</sub> = K<sub>w</sub> / K<sub>z</sub>.' : 'Dat is K<sub>b</sub> van ammoniak. Voor het zuur NH<sub>4</sub><sup>+</sup> geldt K<sub>z</sub> = K<sub>w</sub> / K<sub>b</sub>.' }],
+      vraag: isBase ? `Zoek K<sub>b</sub> van het ${zb.ion} (${zb.b}) op in Binas tabel 49 (of bereken hem met K<sub>z</sub> · K<sub>b</sub> = K<sub>w</sub>).` : 'Zoek K<sub>z</sub> van NH<sub>4</sub><sup>+</sup> op in Binas tabel 49 (of bereken hem met K<sub>z</sub> · K<sub>b</sub> = K<sub>w</sub>).',
+      eenheid: '', waarde: K, ook: [KW / Kgeg], sig: 2,
+      hint: `${BINAS49} ${isBase ? `${zb.b} staat bij de basen, naast het zuur ${zb.bh}.` : 'NH<sub>4</sub><sup>+</sup> staat bij de zuren, naast de base NH<sub>3</sub>.'} Rekenen kan ook: ${F.KzKb}.`,
+      uitwerking: `Binas tabel 49: K<sub>${isBase ? 'b' : 'z'}</sub>(${deeltje}) = <b>${sci(K, 2)}</b><br>Of berekenen: ${tex(`K_\\mathrm{${isBase ? 'b' : 'z'}} = \\dfrac{K_\\mathrm{w}}{K_\\mathrm{${isBase ? 'z' : 'b'}}} = \\dfrac{1{,}0 \\cdot 10^{-14}}{${T(Kgeg, 2)}}`)} = ${sci(KW / Kgeg, 2)}`,
+      fouten: [{ waarde: Kgeg, msg: isBase ? `Dat is K<sub>z</sub> van ${zb.bh}. Voor de base ${zb.b} geldt K<sub>b</sub> = K<sub>w</sub> / K<sub>z</sub>.` : 'Dat is K<sub>b</sub> van ammoniak. Voor het zuur NH<sub>4</sub><sup>+</sup> geldt K<sub>z</sub> = K<sub>w</sub> / K<sub>b</sub>.' }],
     }));
-    if (acetaat) {
+    if (isBase) {
       stappen.push(getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
-        hint: `${AZIJN.a} + H<sub>2</sub>O ⇌ ${AZIJN.ha} + ${OH}. BOE-schema met K<sub>b</sub>. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
-        uitwerking: `${boe([AZIJN.a, AZIJN.ha, OH], getal(c, 2))}c ≥ 0,10 M, dus x verwaarlozen: ${tex(`x = \\sqrt{${T(K, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>` }));
+        hint: `${zb.b} + H<sub>2</sub>O ⇌ ${zb.bh} + ${OH}. BOE-schema met K<sub>b</sub>. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
+        uitwerking: `${boe([zb.b, zb.bh, OH], getal(c, 2))}c ≥ 0,10 M, dus x verwaarlozen: ${tex(`x = \\sqrt{${T(K, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
+        fouten: [{ waarde: c, msg: `${zb.b} is een zwakke base: maar een klein deel reageert. Gebruik K<sub>b</sub>.` }] }));
       stappen.push(phStap({ waarde: 14 + lg(x), ook: [14 + lg(xb)], dec: 2, eind: true, hint: `${F.pOH}, ${F.pH14}.`,
-        uitwerking: `${tex(`\\mathrm{pOH} = -\\log(${T(x)}) = ${TP(-lg(x))}`)}, pH = <b>${ph2(14 + lg(x))}</b>` }));
+        uitwerking: `${tex(`\\mathrm{pOH} = -\\log(${T(x)}) = ${TP(-lg(x))}`)}<br>${tex(`\\mathrm{pH} = 14{,}00 - ${TP(-lg(x))}`)} = <b>${ph2(14 + lg(x))}</b>` }));
     } else {
       stappen.push(getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
         hint: `NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + ${H3O}. BOE-schema met K<sub>z</sub>. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
@@ -381,6 +415,7 @@
         soort: 'zwakc0', intro: `Een oplossing van ${z.naam} heeft pH = ${ph2(p)}.${gegevenKz(z)} Bereken de beginconcentratie ${z.naam === 'een zwak zuur HA' ? 'HA' : z.naam}.`,
         stappen: [
           smaakStap('zwakc0', `Er zit alleen het zwakke zuur in: evenwicht met K<sub>z</sub>. Nu reken je terug van x = [${H3O}] naar de beginconcentratie.`),
+          ...kzOpzoeken(z),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, sig: 2, hint: `${F.h10}.`,
             uitwerking: `${tex(`${HT} = 10^{-${TP(p)}}`)} = <b>${sci(x)} M</b> = x` }),
           getalStap({ vraag: 'Bereken de beginconcentratie c<sub>0</sub>.', eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
@@ -390,20 +425,25 @@
         ],
       };
     }
-    const b = AMMONIAK;
+    // Zwakke base: ammoniak, of een zout met een zwakke base (kaliumcyanide, natriumcarbonaat, …).
+    const zb = Math.random() < 0.5 ? null : kies(ZOUT_BASEN);
+    const b = zb
+      ? { stof: zb.zout, deeltje: zb.b, bh: zb.bh, Kb: zb.Kb, Kz: zb.Kz, uitleg: `In ${zb.zout} zit de zwakke base ${zb.b} (${zb.rest} doet niets)` }
+      : { stof: 'ammoniak', deeltje: 'NH<sub>3</sub>', bh: 'NH<sub>4</sub><sup>+</sup>', Kb: AMMONIAK.Kb, Kz: AMMONIAK.Kz, uitleg: 'Er zit alleen de zwakke base ammoniak in' };
     const p = ph2(14 + lg(losBenaderd(b.Kb, kies([0.10, 0.15, 0.20, 0.25, 0.50])))).replace(',', '.') * 1;
     const poh = 14 - p, x = Math.pow(10, -poh), c0 = x * x / b.Kb;
     return {
-      stof: { naam: 'ammoniak', f: 'NH3', M: AMMONIAK.M }, c0,
-      soort: 'zwakc0', intro: `Een ammoniakoplossing heeft pH = ${ph2(p)}. Bereken de beginconcentratie ammoniak.`,
+      stof: zb ? null : { naam: 'ammoniak', f: 'NH3', M: AMMONIAK.M }, c0,
+      soort: 'zwakc0', intro: `Een ${zb ? zb.zout + '-oplossing' : 'ammoniakoplossing'} heeft pH = ${ph2(p)}. Bereken de beginconcentratie ${b.stof}.`,
       stappen: [
-        smaakStap('zwakc0', 'Er zit alleen de zwakke base ammoniak in: evenwicht met K<sub>b</sub>. Je rekent terug van [OH⁻] naar de beginconcentratie.'),
+        smaakStap('zwakc0', `${b.uitleg}: evenwicht met K<sub>b</sub>. Je rekent terug van [OH⁻] naar de beginconcentratie.`),
+        opzoekStap(zb ? 'het ' + zb.ion : 'ammoniak', b.deeltje, 'b', b.Kb, b.Kz),
         phStap({ naam: 'pOH', waarde: poh, hint: F.pOH14, uitwerking: `${tex(`\\mathrm{pOH} = 14{,}00 - ${TP(p)}`)} = <b>${ph2(poh)}</b>` }),
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, sig: 2, hint: `${F.oh10}.`, uitwerking: `${tex(`${OHT} = 10^{-${TP(poh)}}`)} = <b>${sci(x)} M</b> = x` }),
-        getalStap({ vraag: 'Bereken de beginconcentratie ammoniak.', eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
-          hint: `Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{b}}')}. K<sub>b</sub>(NH<sub>3</sub>) staat in Binas tabel 49.`,
-          uitwerking: `K<sub>b</sub> = 1,8·10<sup>−5</sup><br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{b}} = \\dfrac{(${T(x)})^2}{1{,}8 \\cdot 10^{-5}}`)} = <b>${sci(c0, 2)} M</b>`,
-          fouten: [{ waarde: x, msg: `Dit is [${OH}]. Ammoniak reageert maar voor een klein deel: c<sub>0</sub> = x² / K<sub>b</sub>.` }] }),
+        getalStap({ vraag: `Bereken de beginconcentratie ${b.stof}.`, eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
+          hint: `${b.deeltje} + H<sub>2</sub>O ⇌ ${b.bh} + ${OH}. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{b}}')}.`,
+          uitwerking: `K<sub>b</sub>(${b.deeltje}) = ${sci(b.Kb, 2)} (Binas tabel 49)<br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{b}} = \\dfrac{(${T(x)})^2}{${T(b.Kb, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
+          fouten: [{ waarde: x, msg: `Dit is [${OH}]. Een zwakke base reageert maar voor een klein deel: c<sub>0</sub> = x² / K<sub>b</sub>.` }] }),
       ],
     };
   }
@@ -421,6 +461,7 @@
         soort: 'verhouding', intro: `${cap(z.naam)} komt voor in een oplossing met pH = ${ph2(p)}.${gegevenKz(z)} Bereken welk percentage van het zuur als ${z.a} (de geïoniseerde vorm) voorkomt.`,
         stappen: [
           smaakStap('zwakverh', `Het zuur ${z.ha} en de geconjugeerde base ${z.a} komen allebei voor. De pH ligt vast, dus de verhouding volgt uit K<sub>z</sub>.`),
+          ...kzOpzoeken(z),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: h, sig: 2, hint: `${F.h10}.`, uitwerking: `${tex(`${HT} = 10^{-${TP(p)}}`)} = <b>${sci(h, 2)} M</b>` }),
           getalStap({ vraag: `Bereken de verhouding [${z.a}] / [${z.ha}].`, eenheid: '', waarde: r, sig: 2,
             hint: `${tex(`K_\\mathrm{z} = \\dfrac{${HT}[${chemT(z.a)}]}{[${chemT(z.ha)}]}`)}, dus ${tex(`\\dfrac{[${chemT(z.a)}]}{[${chemT(z.ha)}]} = \\dfrac{K_\\mathrm{z}}{${HT}}`)}.`,
@@ -434,16 +475,21 @@
         ],
       };
     }
-    const Kb = kies([1.0e-5, 1.8e-5, 4.0e-5, 2.5e-6]);
-    const binas = Kb === 1.8e-5;
-    const naam = binas ? 'ammoniak' : 'een zwakke base B';
-    const bS = binas ? 'NH<sub>3</sub>' : 'B', bhS = binas ? 'NH<sub>4</sub><sup>+</sup>' : 'BH<sup>+</sup>';
+    // Meestal een base uit Binas tabel 49, af en toe een base B met gegeven K_b.
+    const keuzeB = kies([
+      AMMONIAK, AMMONIAK,
+      ...ZOUT_BASEN.filter(x => x.Kz < 1e-6).map(x => ({ naam: `het ${x.ion}`, b: x.b, bh: x.bh, Kb: x.Kb, Kz: x.Kz, binas: true })),
+      { naam: 'een zwakke base B', b: 'B', bh: 'BH<sup>+</sup>', Kb: kies([1.0e-5, 4.0e-5, 2.5e-6]), binas: false },
+    ]);
+    const Kb = keuzeB.Kb, binas = keuzeB.binas, naam = keuzeB.naam, KzGeconj = keuzeB.Kz || KW / Kb;
+    const bS = keuzeB.b, bhS = keuzeB.bh;
     const pOHm = -lg(Kb) + (Math.random() * 2.4 - 1.2), p = Math.round((14 - pOHm) * 100) / 100;
     const oh = Math.pow(10, p - 14), r = Kb / oh, pr = 100 * r / (1 + r);
     return {
       soort: 'verhouding', intro: `${cap(naam)} komt voor in een oplossing met pH = ${ph2(p)}.${binas ? '' : ` Gegeven: K<sub>b</sub> = ${sci(Kb, 2)}.`} Bereken welk percentage geprotoneerd is (als ${bhS}).`,
       stappen: [
         smaakStap('zwakverh', `De base ${bS} en het geconjugeerde zuur ${bhS} komen allebei voor; de verhouding volgt uit K<sub>b</sub>.`),
+        ...(binas ? [opzoekStap(naam, bS, 'b', Kb, KzGeconj)] : []),
         phStap({ naam: 'pOH', waarde: 14 - p, hint: F.pOH14, uitwerking: `${tex(`\\mathrm{pOH} = 14{,}00 - ${TP(p)}`)} = <b>${ph2(14 - p)}</b>` }),
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: oh, sig: 2, hint: `${F.oh10}.`, uitwerking: `${tex(`${OHT} = 10^{-${TP(14 - p)}}`)} = <b>${sci(oh, 2)} M</b>` }),
         getalStap({ vraag: `Bereken de verhouding [${bhS}] / [${bS}].`, eenheid: '', waarde: r, sig: 2,
