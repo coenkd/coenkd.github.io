@@ -449,34 +449,34 @@
     for (let i = 0; i < 200; i++) {
       V1 = kies([100, 150, 200, 250, 300, 400, 500]); V2 = kies([100, 150, 200, 250, 300, 400, 500]);
       p1 = rnd(1.8, 3.3); p2 = rnd(10.6, 12.3);
-      nH = V1 * Math.pow(10, -p1); nOH = V2 * Math.pow(10, p2 - 14);
+      nH = V1 / 1000 * Math.pow(10, -p1); nOH = V2 / 1000 * Math.pow(10, p2 - 14);
       const q = nH / nOH;
       if ((q > 1.4 || q < 0.7)) break;
     }
-    const zuurOver = nH > nOH, over = Math.abs(nH - nOH), Vt = V1 + V2, c = over / Vt;
+    const zuurOver = nH > nOH, over = Math.abs(nH - nOH), Vt = V1 + V2, c = over / (Vt / 1000);
     const ph = zuurOver ? -lg(c) : 14 + lg(c);
     return {
       soort: 'mengen', intro: `Je voegt ${V1} mL ${kies(STERKE_ZUREN).naam} met pH = ${ph2(p1)} bij ${V2} mL ${kies(STERKE_BASEN.slice(0, 2)).naam} met pH = ${ph2(p2)}. Bereken de pH van het mengsel.`,
       stappen: [
-        smaakStap('sterk', `Een sterk zuur en een sterke base neutraliseren elkaar (gedeeltelijk): eerst de aflopende reactie ${H3O} + ${OH} → 2 H<sub>2</sub>O in mmol. Wat overblijft is een sterk zuur of een sterke base.`),
-        getalStap({ vraag: `Hoeveel mmol ${H3O} zit er in het zuur?`, eenheid: 'mmol', waarde: nH, sig: 2,
-          hint: `[${H3O}] = 10<sup>−pH</sup>; n = c × V (mL × M = mmol).`,
-          uitwerking: `[${H3O}] = 10<sup>−${ph2(p1)}</sup> = ${sci(Math.pow(10, -p1))} M; n = ${V1} × ${sci(Math.pow(10, -p1))} = <b>${sci(nH, 2)} mmol</b>` }),
-        getalStap({ vraag: `Hoeveel mmol ${OH} zit er in de base?`, eenheid: 'mmol', waarde: nOH, sig: 2,
-          hint: `Eerst de pOH = 14,00 − pH, dan [${OH}] = 10<sup>−pOH</sup>.`,
-          uitwerking: `pOH = ${ph2(14 - p2)}; [${OH}] = ${sci(Math.pow(10, p2 - 14))} M; n = ${V2} × ${sci(Math.pow(10, p2 - 14))} = <b>${sci(nOH, 2)} mmol</b>`,
-          fouten: [{ waarde: V2 * Math.pow(10, -p2), msg: `Dat is met [${H3O}] van de base. Je hebt [${OH}] nodig: gebruik de pOH.` }] }),
+        smaakStap('sterk', `Een sterk zuur en een sterke base neutraliseren elkaar (gedeeltelijk): eerst de aflopende reactie ${H3O} + ${OH} → 2 H<sub>2</sub>O, gerekend in mol. Wat overblijft is een sterk zuur of een sterke base.`),
+        getalStap({ vraag: `Hoeveel mol ${H3O} zit er in het zuur?`, eenheid: 'mol', waarde: nH, sig: 2,
+          hint: `[${H3O}] = 10<sup>−pH</sup>; n = c × V, met V in liter.`,
+          uitwerking: `[${H3O}] = 10<sup>−${ph2(p1)}</sup> = ${sci(Math.pow(10, -p1))} M; n = c × V = ${sci(Math.pow(10, -p1))} × ${getal(V1 / 1000, 3)} L = <b>${sci(nH, 2)} mol</b>` }),
+        getalStap({ vraag: `Hoeveel mol ${OH} zit er in de base?`, eenheid: 'mol', waarde: nOH, sig: 2,
+          hint: `Eerst de pOH = 14,00 − pH, dan [${OH}] = 10<sup>−pOH</sup> en n = c × V (V in liter).`,
+          uitwerking: `pOH = ${ph2(14 - p2)}; [${OH}] = ${sci(Math.pow(10, p2 - 14))} M; n = c × V = ${sci(Math.pow(10, p2 - 14))} × ${getal(V2 / 1000, 3)} L = <b>${sci(nOH, 2)} mol</b>`,
+          fouten: [{ waarde: V2 / 1000 * Math.pow(10, -p2), msg: `Dat is met [${H3O}] van de base. Je hebt [${OH}] nodig: gebruik de pOH.` }] }),
         keuzeStap('Wat blijft er over na de reactie?', [`${H3O} (zuur in overmaat)`, `${OH} (base in overmaat)`], zuurOver ? 0 : 1,
           zuurOver ? `${H3O} in overmaat` : `${OH} in overmaat`,
           'H₃O⁺ en OH⁻ reageren 1 : 1. Van welk deeltje is er meer?',
-          `${sci(nH, 2)} mmol ${H3O} tegen ${sci(nOH, 2)} mmol ${OH}: <b>${zuurOver ? H3O : OH} in overmaat</b>.`,
-          'Vergelijk de aantallen mmol: ze reageren 1 : 1, dus wat is er meer?'),
+          `${sci(nH, 2)} mol ${H3O} tegen ${sci(nOH, 2)} mol ${OH}: <b>${zuurOver ? H3O : OH} in overmaat</b>.`,
+          'Vergelijk de aantallen mol: ze reageren 1 : 1, dus wat is er meer?'),
         getalStap({ vraag: `Bereken de concentratie ${zuurOver ? H3O : OH} na de reactie.`, eenheid: 'M', waarde: c, sig: 2,
-          hint: 'Trek de aantallen mmol van elkaar af. Dan c = n / V met het totale volume (mmol / mL = M).',
-          uitwerking: `${sci(Math.max(nH, nOH), 2)} − ${sci(Math.min(nH, nOH), 2)} = ${sci(over, 2)} mmol in ${Vt} mL → <b>${sci(c, 2)} M</b>`,
+          hint: 'Trek de aantallen mol van elkaar af. Dan c = n / V met het totale volume in liter.',
+          uitwerking: `${sci(Math.max(nH, nOH), 2)} − ${sci(Math.min(nH, nOH), 2)} = ${sci(over, 2)} mol over<br>c = n / V = ${sci(over, 2)} / ${getal(Vt / 1000, 3)} L = <b>${sci(c, 2)} M</b>`,
           fouten: [
-            { waarde: over / (zuurOver ? V1 : V2), msg: `Deel door het totale volume: ${V1} + ${V2} = ${Vt} mL.` },
-            { waarde: Math.max(nH, nOH) / Vt, msg: 'Trek eerst af wat er met elkaar gereageerd heeft.' },
+            { waarde: over / ((zuurOver ? V1 : V2) / 1000), msg: `Deel door het totale volume: ${V1} + ${V2} = ${Vt} mL.` },
+            { waarde: Math.max(nH, nOH) / (Vt / 1000), msg: 'Trek eerst af wat er met elkaar gereageerd heeft.' },
           ] }),
         phStap({ waarde: ph, dec: 2, eind: true, hint: zuurOver ? `pH = −log[${H3O}].` : 'Via de pOH: pH = 14,00 − pOH.',
           uitwerking: zuurOver ? `pH = −log(${sci(c, 2)}) = <b>${ph2(ph)}</b>` : `pOH = ${ph2(-lg(c))}, pH = <b>${ph2(ph)}</b>` }),
@@ -495,7 +495,7 @@
       ammoniak: { stof: 'ammoniak', titrant: 'zoutzuur', f: 'NH3', M: 17.03, t: H3O, s: 'NH<sub>3</sub>' },
       sterk: { stof: 'salpeterzuur', titrant: 'natronloog', f: 'HNO3', t: OH, s: H3O },
     }[v];
-    const nT = Vt * ct, cPortie = nT / Vp;
+    const nT = Vt / 1000 * ct, cPortie = nT / (Vp / 1000);
     let intro, Va, Vk, factor;
     if (verdund) {
       Va = kies([10.00, 20.00, 25.00]); Vk = kies([100.0, 250.0]); factor = Vk / Va;
@@ -506,13 +506,14 @@
       intro = `${getal(Vp, 4)} mL van een oplossing met alleen ${info.stof} wordt getitreerd met ${getal(ct, 3)} M ${info.titrant}. Bij het equivalentiepunt is ${getal(Vt, 4)} mL toegevoegd. Bereken de concentratie ${info.stof} in g/L.`;
     }
     const stappen = [
-      smaakStap('titratie', `Bij een titratie reageren het zuur en de base aflopend in een vaste verhouding (hier 1 : 1). Je rekent in mmol vanuit de buret.`),
-      getalStap({ vraag: `Hoeveel mmol ${info.t} is er toegevoegd?`, eenheid: 'mmol', waarde: nT, sig: 3, hint: 'c = n / V, dus n = c × V (mL × M = mmol).',
-        uitwerking: `${getal(Vt, 4)} × ${getal(ct, 3)} = <b>${getal(nT, 3)} mmol</b>` }),
+      smaakStap('titratie', `Bij een titratie reageren het zuur en de base aflopend in een vaste verhouding (hier 1 : 1). Je rekent in mol vanuit de buret.`),
+      getalStap({ vraag: `Hoeveel mol ${info.t} is er toegevoegd?`, eenheid: 'mol', waarde: nT, sig: 3, hint: 'c = n / V, dus n = c × V, met V in liter.',
+        uitwerking: `n = c × V = ${getal(ct, 3)} × ${getal(Vt / 1000, 4)} L = <b>${sci(nT, 3)} mol</b>`,
+        fouten: [{ waarde: Vt * ct, msg: 'Reken het volume om naar liter: mL / 1000.' }] }),
       getalStap({ vraag: `Bereken de concentratie ${info.s} in de getitreerde ${getal(Vp, 4)} mL.`, eenheid: 'M', waarde: cPortie, sig: 3,
-        hint: `De reactie verloopt 1 : 1, dus n(${info.s}) = n(${info.t}). Dan c = n / V met het volume van de portie (mmol / mL = M).`,
-        uitwerking: `${getal(nT, 3)} mmol / ${getal(Vp, 4)} mL = <b>${getal(cPortie, 3)} M</b>`,
-        fouten: [{ waarde: nT / (Vp + Vt), msg: 'Gebruik het volume van de portie die je titreert, niet het volume na de titratie.' }] }),
+        hint: `De reactie verloopt 1 : 1, dus n(${info.s}) = n(${info.t}). Dan c = n / V met het volume van de portie in liter.`,
+        uitwerking: `c = n / V = ${sci(nT, 3)} mol / ${getal(Vp / 1000, 4)} L = <b>${getal(cPortie, 3)} M</b>`,
+        fouten: [{ waarde: nT / ((Vp + Vt) / 1000), msg: 'Gebruik het volume van de portie die je titreert, niet het volume na de titratie.' }] }),
     ];
     if (v === 'sterk') {
       stappen.push(phStap({ waarde: -lg(cPortie), dec: 3, eind: true, hint: `Salpeterzuur is sterk: [${H3O}] = c. pH = −log[${H3O}].`,
