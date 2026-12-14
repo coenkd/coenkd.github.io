@@ -68,7 +68,7 @@
       { naam: 'methaanzuur', ha: 'HCOOH', a: 'HCOO<sup>−</sup>', Kz: 1.8e-4, Kb: 5.6e-11, binas: true, zout: 'natriummethanoaat' },
       { naam: 'waterstofcyanide', ha: 'HCN', a: 'CN<sup>−</sup>', Kz: 6.1e-10, Kb: 1.6e-5, binas: true, zout: 'kaliumcyanide' },
       { naam: 'waterstoffluoride', ha: 'HF', a: 'F<sup>−</sup>', Kz: 6.3e-4, Kb: 1.6e-11, binas: true, zout: 'natriumfluoride' },
-      { naam: 'hypochlorigzuur', ha: 'HClO', a: 'ClO<sup>−</sup>', Kz: 4.0e-8, Kb: 2.5e-7, binas: true, zout: 'natriumhypochloriet' },
+      { naam: 'onderchlorigzuur', ha: 'HClO', a: 'ClO<sup>−</sup>', Kz: 4.0e-8, Kb: 2.5e-7, binas: true, zout: 'natriumhypochloriet' },
       kies([
         { naam: 'melkzuur', ha: 'CH<sub>3</sub>CHOHCOOH', a: 'CH<sub>3</sub>CHOHCOO<sup>−</sup>', Kz: 1.4e-4, Kb: 7.2e-11, binas: true, zout: 'natriumlactaat' },
         { naam: 'benzeencarbonzuur', ha: 'C<sub>6</sub>H<sub>5</sub>COOH', a: 'C<sub>6</sub>H<sub>5</sub>COO<sup>−</sup>', Kz: 6.3e-5, Kb: 1.6e-10, binas: true, zout: 'natriumbenzoaat' },
@@ -85,7 +85,7 @@
     { zout: 'kaliumcyanide', ion: 'cyanide-ion', b: 'CN<sup>−</sup>', bh: 'HCN', zuur: 'waterstofcyanide', Kz: 6.1e-10, Kb: 1.6e-5, rest: 'K<sup>+</sup>' },
     { zout: 'natriumfluoride', ion: 'fluoride-ion', b: 'F<sup>−</sup>', bh: 'HF', zuur: 'waterstoffluoride', Kz: 6.3e-4, Kb: 1.6e-11, rest: 'Na<sup>+</sup>' },
     { zout: 'natriumcarbonaat', ion: 'carbonaation', b: 'CO<sub>3</sub><sup>2−</sup>', bh: 'HCO<sub>3</sub><sup>−</sup>', zuur: 'het waterstofcarbonaation', Kz: 4.7e-11, Kb: 2.1e-4, rest: 'Na<sup>+</sup>' },
-    { zout: 'natriumhypochloriet', ion: 'hypochlorietion', b: 'ClO<sup>−</sup>', bh: 'HClO', zuur: 'hypochlorigzuur', Kz: 4.0e-8, Kb: 2.5e-7, rest: 'Na<sup>+</sup>' },
+    { zout: 'natriumhypochloriet', ion: 'hypochlorietion', b: 'ClO<sup>−</sup>', bh: 'HClO', zuur: 'onderchlorigzuur', Kz: 4.0e-8, Kb: 2.5e-7, rest: 'Na<sup>+</sup>' },
   ];
   const AMMONIAK = { naam: 'ammoniak', b: 'NH<sub>3</sub>', bh: 'NH<sub>4</sub><sup>+</sup>', Kb: 1.8e-5, Kz: 5.6e-10, binas: true, zout: 'ammoniumchloride', M: 17.03 };
 
@@ -120,16 +120,17 @@
     zwakverh: 'Bij deze smaak is de pH gegeven en wordt gevraagd naar de verhouding tussen zuur en geconjugeerde base, of het percentage geïoniseerd. Wordt dat hier gevraagd?',
     titratie: 'Is hier getitreerd (buret, equivalentiepunt)? Zo niet, dan is het geen titratie-opgave.',
   };
-  function smaakStap(id, waarom) {
-    const idx = SMAKEN.findIndex(s => s.id === id);
+  // lijst: de smaken waaruit de leerling kiest (alleen de smaken die aan staan).
+  function smaakStap(id, waarom, lijst = SMAKEN) {
+    const idx = lijst.findIndex(s => s.id === id);
     return {
-      invoer: 'keuze', vraag: 'Welk type opgave is dit?', keuzes: SMAKEN.map(s => s.naam), altijd: true,
-      kort: SMAKEN[idx].naam,
+      invoer: 'keuze', vraag: 'Welk type opgave is dit?', keuzes: lijst.map(s => s.naam), altijd: true,
+      smaakId: id, waarom, kort: lijst[idx].naam,
       hint: 'Is er getitreerd? Is het zuur of de base sterk of zwak (Binas tabel 49)? Bij zwak: wat is gegeven en wat wordt gevraagd: de pH, de beginhoeveelheid of de verhouding?',
-      uitwerking: `<b>${SMAKEN[idx].naam}.</b> ${waarom}`,
+      uitwerking: `<b>${lijst[idx].naam}.</b> ${waarom}`,
       controleer(i) {
         if (i === idx) return { ok: true, noot: waarom };
-        return { ok: false, msg: SMAAK_FOUT[SMAKEN[i].id] };
+        return { ok: false, msg: SMAAK_FOUT[lijst[i].id] };
       },
     };
   }
@@ -607,6 +608,8 @@
   // ---------------------------------------------------------------------------
 
   const SOORTEN = {}, MAKERS = {};
+  const SOORT_SMAAK = { sterkph: 'sterk', phnaarc: 'sterk', verdunnen: 'sterk', mengen: 'sterk',
+    zwakph: 'zwakph', zwakc0: 'zwakc0', verhouding: 'zwakverh', titratie: 'titratie' };
   const lijst = [
     ['sterkph', maakSterkPH, 'pH van een sterk zuur of sterke base', 'pH berekenen', 'Sterk'],
     ['phnaarc', maakPhNaarC, 'Van pH naar concentratie (sterk)', 'Van pH naar c', 'Sterk'],
@@ -624,7 +627,17 @@
 
   window.Oefenset = {
     SOORTEN, MAKERS, laterToegevoegd: [],
-    maak(soort) { return MAKERS[soort](); },
+    // aan: de soorten die de leerling heeft aangezet. Staat er maar één smaak aan,
+    // dan vervalt de vraag 'Welk type opgave is dit?'; anders kies je alleen uit de smaken die aan staan.
+    maak(soort, aan) {
+      const v = MAKERS[soort]();
+      const i = v.stappen.findIndex(st => st.smaakId);
+      if (!aan || i < 0) return v;
+      const mogelijk = SMAKEN.filter(sm => aan.some(a => SOORT_SMAAK[a] === sm.id));
+      if (mogelijk.length <= 1) v.stappen.splice(i, 1);
+      else v.stappen[i] = smaakStap(v.stappen[i].smaakId, v.stappen[i].waarom, mogelijk);
+      return v;
+    },
     voorbeeld: Z.voorbeeld, leesGetal, getal,
   };
 })();

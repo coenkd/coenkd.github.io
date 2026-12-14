@@ -80,7 +80,7 @@
   function nieuweVraag() {
     let v;
     for (let i = 0; i < 20; i++) {
-      v = Z.maak(opslag.aan[Math.floor(Math.random() * opslag.aan.length)]);
+      v = Z.maak(opslag.aan[Math.floor(Math.random() * opslag.aan.length)], opslag.aan);
       const sleutel = v.intro || v.vraag;
       if (!recent.includes(sleutel)) break;
     }

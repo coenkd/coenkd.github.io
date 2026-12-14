@@ -51,7 +51,7 @@
     { id: 'CO3', f: 'CO3', q: -2, n: ['carbonaat'] },
     { id: 'HCO3', f: 'HCO3', q: -1, n: ['waterstofcarbonaat'], alleenMet: ALKALI_AARD },
     { id: 'PO4', f: 'PO4', q: -3, n: ['fosfaat'] },
-    { id: 'HPO4', f: 'HPO4', q: -2, n: ['waterstoffosfaat', 'monowaterstoffosfaat'], alleenMet: ALKALI_AARD },
+    { id: 'HPO4', f: 'HPO4', q: -2, n: ['monowaterstoffosfaat', 'waterstoffosfaat'], alleenMet: ALKALI_AARD },
     { id: 'H2PO4', f: 'H2PO4', q: -1, n: ['diwaterstoffosfaat'], alleenMet: ALKALI_AARD },
     { id: 'Ac', f: 'CH3COO', q: -1, n: ['acetaat', 'ethanoaat'], alt: ['C2H3O2', 'CH3CO2'] },
     { id: 'C2O4', f: 'C2O4', q: -2, n: ['oxalaat', 'ethaandioaat'], alleenMet: [...ALKALI_AARD, 'Fe2', 'Zn', 'Pb', 'Ag', 'Cu2'] },
@@ -60,27 +60,31 @@
     { id: 'Cr2O7', f: 'Cr2O7', q: -2, n: ['dichromaat'], alleenMet: ALKALI },
     { id: 'S2O3', f: 'S2O3', q: -2, n: ['thiosulfaat'], alleenMet: [...ALKALI, 'Ba', 'Ca', 'Mg'] },
     { id: 'CN', f: 'CN', q: -1, n: ['cyanide'], alleenMet: [...ALKALI, 'Ag', 'Zn'] },
+    { id: 'ClO4', f: 'ClO4', q: -1, n: ['perchloraat'], alleenMet: [...ALKALI, 'Mg', 'Ca', 'Ba'] },
+    { id: 'ClO3', f: 'ClO3', q: -1, n: ['chloraat'], alleenMet: [...ALKALI, 'Mg', 'Ca', 'Ba'] },
+    { id: 'ClO', f: 'ClO', q: -1, n: ['hypochloriet'], alleenMet: [...ALKALI, 'Ca'] },
   ];
 
-  // Oplosbaarheid, vergelijkbaar met Binas tabel 45A.
-  // g = goed, s = slecht, m = matig, - = bestaat niet of reageert met water,
-  // ? = twijfelgeval: wordt niet gebruikt in opgaven.
-  // Alleen g en s worden gebruikt in de opgaven.
-  const OPL_KOLOMMEN = ['Cl', 'Br', 'I', 'NO3', 'SO4', 'CO3', 'PO4', 'OH', 'S', 'Ac'];
+  // Oplosbaarheid: overgenomen uit Binas 7e editie, tabel 45A (schematisch overzicht).
+  // g = goed, m = matig, s = slecht, r = reageert met water, i = instabiel.
+  // Alleen g en s worden gebruikt in oplosbaarheids- en neerslagopgaven; i bestaat niet als zout.
+  const OPL_KOLOMMEN = ['Cl', 'Br', 'I', 'NO3', 'SO4', 'CO3', 'PO4', 'OH', 'S', 'Ac', 'F', 'SO3'];
   const OPL_RIJEN = {
-    Na:  'g g g g g g g g g g',
-    K:   'g g g g g g g g g g',
-    NH4: 'g g g g g g g - - g',
-    Mg:  'g g g g g s s s - g',
-    Ca:  'g g g g m s s m - g',
-    Ba:  'g g g g s s s ? - g',
-    Zn:  'g g g g g s s s s g',
-    Al:  'g g g g g - s s - ?',
-    Fe2: 'g g g g g s s s s ?',
-    Fe3: 'g g - g g - s s - ?',
-    Cu2: 'g g - g g s s s s g',
-    Ag:  's s s g m s s - s m',
-    Pb:  '? ? s g s s s s s g',
+    //   Cl Br I NO3 SO4 CO3 PO4 OH S Ac F SO3
+    Na:  'g g g g g g g g r g g g',
+    K:   'g g g g g g g g r g g g',
+    NH4: 'g g g g g r r i r g g g',
+    Mg:  'g g g g g m s s r g s m',
+    Al:  'g g g g g r s s r g g r',
+    Fe2: 'g g g g g s s s s g m s',
+    Zn:  'g g g g g s s s s g g s',
+    Fe3: 'g g r g g r s s r g m r',
+    Cu2: 'g g r g g s s s s g g s',
+    Ca:  'g g g g m s s m r g s s',
+    Ba:  'g g g g s s s g r g m s',
+    Hg:  'g m s g r s s i s g r r',
+    Pb:  'm m s g s s s s s g m s',
+    Ag:  's s s g m s s i s m g s',
   };
 
   const ELEMENTEN = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn ' +
@@ -103,7 +107,7 @@
     if (c.alleen && !c.alleen.includes(a.id)) return false;
     if (c.nietMet && c.nietMet.includes(a.id)) return false;
     if (a.alleenMet && !a.alleenMet.includes(c.id)) return false;
-    if (oplosbaarheid(c.id, a.id) === '-') return false;
+    if (oplosbaarheid(c.id, a.id) === 'i') return false;
     return true;
   }
 
@@ -116,6 +120,10 @@
   function isSamengesteld(f) {
     return (f.match(/[A-Z]/g) || []).length > 1 || /\d/.test(f);
   }
+
+  // Samengestelde ionen die niet in Binas tabel 66B (7e editie) staan.
+  const NIET_66B = ['CN', 'HSO4'];
+  const in66B = a => isSamengesteld(a.f) && !NIET_66B.includes(a.id);
 
   function groep(f, n) {
     if (n === 1) return f;
@@ -459,7 +467,7 @@
 
   function uitlegZout(z) {
     const { c, a } = z;
-    const bron = isSamengesteld(a.f) ? ' (Binas tabel 66B)' : '';
+    const bron = in66B(a) ? ' (Binas tabel 66B)' : '';
     return `<ol>
       <li>Ionen: ${c.n[0]} = ${ionHTML(c)} en ${a.n[0]} = ${ionHTML(a)}${bron}.</li>
       <li>De totale lading moet 0 zijn: ${ladingSom(z.nc, c.q)} en ${ladingSom(z.na, a.q)}.</li>
@@ -483,7 +491,7 @@
     neerslag: { titel: 'Neerslagreactie', kort: 'Neerslag', groep: 'Zouten' },
   };
 
-  const SAMENGESTELD = [kation('NH4'), ...ANIONEN.filter(a => isSamengesteld(a.f))];
+  const SAMENGESTELD = [kation('NH4'), ...ANIONEN.filter(in66B)];
 
   function vindIon(f, q) {
     return [...KATIONEN, ...ANIONEN].find(i => canon(i.f) === canon(f) && i.q === q);
@@ -542,7 +550,7 @@
       vraag: `Geef de verhoudingsformule van <b>${z.naam}</b>.`,
       placeholder: 'bijv. CaCl2',
       hint: `Splits de naam in een positief ion (${c.n[0]}) en een negatief ion (${a.n[0]}). Zoek de ladingen op` +
-        (isSamengesteld(a.f) ? ' (samengestelde ionen: Binas tabel 66B)' : '') + ' en zorg dat de totale lading 0 wordt.',
+        (in66B(a) ? ' (samengestelde ionen: Binas tabel 66B)' : '') + ' en zorg dat de totale lading 0 wordt.',
       uitwerking: uitlegZout(z),
       controleer(inv) {
         const s = normFormule(inv);
@@ -571,7 +579,7 @@
           if (a2.f === a.f) continue;
           for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) {
             if (canon(groep(c.f, x) + groep(a2.f, y)) === canon(s)) {
-              return { ok: false, msg: `Het negatieve ion klopt niet: ${ionHTML(a2)} is ${a2.n[0]}. Zoek ${a.n[0]} op` + (isSamengesteld(a.f) ? ' in Binas tabel 66B.' : '.') };
+              return { ok: false, msg: `Het negatieve ion klopt niet: ${ionHTML(a2)} is ${a2.n[0]}. Zoek ${a.n[0]} op` + (in66B(a) ? ' in Binas tabel 66B.' : '.') };
             }
           }
         }
@@ -603,7 +611,7 @@
       vraag: `Geef de naam van <b>${fHTML(z.formule)}</b>.`,
       placeholder: 'naam van het zout',
       hint: `Welke ionen zitten in ${fHTML(z.formule)}? Herken eerst het negatieve ion` +
-        (isSamengesteld(a.f) ? ' (Binas tabel 66B)' : '') + '.' +
+        (in66B(a) ? ' (Binas tabel 66B)' : '') + '.' +
         (heeftRomein(c) ? ` ${stamNaam(c)[0].toUpperCase() + stamNaam(c).slice(1)} kan verschillende ladingen hebben: reken de lading uit en zet die als Romeins cijfer in de naam.` : ''),
       uitwerking: `<ol>
         <li>Het negatieve ion is ${ionHTML(a)}: ${a.n[0]}.</li>` +
@@ -641,7 +649,7 @@
         }
         const goedKation = c.n.some(cn => s.startsWith(normNaam(cn)));
         const goedAnion = a.n.some(an => s.endsWith(normNaam(an)));
-        if (goedKation && !goedAnion) return { ok: false, msg: `Het positieve ion klopt. Kijk nog eens naar de naam van ${ionHTML(a)}` + (isSamengesteld(a.f) ? ' (Binas tabel 66B).' : '.') };
+        if (goedKation && !goedAnion) return { ok: false, msg: `Het positieve ion klopt. Kijk nog eens naar de naam van ${ionHTML(a)}` + (in66B(a) ? ' (Binas tabel 66B).' : '.') };
         if (goedAnion && !goedKation) return { ok: false, msg: `Het negatieve ion klopt. Kijk nog eens naar de naam van het positieve ion.` };
         return { ok: false, msg: 'Nog niet goed. Gebruik de hint of bekijk de uitwerking.' };
       },

@@ -3,11 +3,11 @@
   'use strict';
   const { fHTML, ionHTML, vglHTML, kies, normTekens, telAtomen, canon } = Z;
 
-  // Atoommassa's (vgl. Binas tabel 99), afgerond.
+  // Atoommassa's uit Binas 7e editie, tabel 99.
   const ATOOMMASSA = {
-    H: 1.008, Li: 6.94, C: 12.01, N: 14.01, O: 16.00, F: 19.00, Na: 22.99, Mg: 24.31, Al: 26.98,
+    H: 1.008, Li: 6.941, C: 12.01, N: 14.01, O: 16.00, F: 19.00, Na: 22.99, Mg: 24.31, Al: 26.98,
     P: 30.97, S: 32.06, Cl: 35.45, K: 39.10, Ca: 40.08, Cr: 52.00, Mn: 54.94, Fe: 55.85, Ni: 58.69,
-    Cu: 63.55, Zn: 65.38, Br: 79.90, Ag: 107.87, Sn: 118.71, I: 126.90, Ba: 137.33, Hg: 200.59, Pb: 207.2,
+    Cu: 63.55, Zn: 65.38, Br: 79.90, Ag: 107.9, Sn: 118.7, I: 126.90, Ba: 137.3, Hg: 200.6, Pb: 207.2,
   };
 
   function molMassa(f) {
