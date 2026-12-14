@@ -1,9 +1,10 @@
 /* Oefenen met zouten – bediening van de pagina. */
 (function () {
   'use strict';
-  const Z = window.Zouten;
+  // Een pagina kan een eigen set opgaven aanbieden (window.Oefenset); anders de zoutenset.
+  const Z = window.Oefenset || window.Zouten;
   const $ = id => document.getElementById(id);
-  const OPSLAG = 'zouten-oefenen-v1';
+  const OPSLAG = document.body.dataset.opslag || 'zouten-oefenen-v1';
 
   const el = {
     kiezer: $('kiezer'), soort: $('soort'), intro: $('intro'), gedaan: $('gedaan'), vraag: $('vraag'),
@@ -20,7 +21,7 @@
   opslag.reeks = opslag.reeks || 0;
   // Nieuwe soorten opgaven staan meteen aan, ook bij wie al eerder oefende.
   const alleSoorten = Object.keys(Z.SOORTEN);
-  const LATER_TOEGEVOEGD = ['indamp', 'molariteit', 'afwegen', 'ionconc', 'overmaat', 'beperkend', 'bepaling'];
+  const LATER_TOEGEVOEGD = Z.laterToegevoegd || ['indamp', 'molariteit', 'afwegen', 'ionconc', 'overmaat', 'beperkend', 'bepaling'];
   const bekend = opslag.bekend || alleSoorten.filter(s => !LATER_TOEGEVOEGD.includes(s));
   opslag.aan = (opslag.aan || alleSoorten).filter(s => alleSoorten.includes(s));
   for (const s of alleSoorten) if (!bekend.includes(s) && !opslag.aan.includes(s)) opslag.aan.push(s);
@@ -110,6 +111,8 @@
     el.geen.hidden = !s.geenKnop;
 
     const keuze = s.invoer === 'keuze';
+    el.vraag.hidden = false;
+    el.keuzes.hidden = false;
     el.invoerblok.hidden = keuze;
     el.controleer.hidden = keuze;
     el.keuzes.innerHTML = '';
@@ -150,6 +153,10 @@
       const li = document.createElement('li');
       li.innerHTML = `<span class="letter">${LETTERS[staat.stap]})</span> ${s.vraag} <span class="antw">${s.kort || ''}</span>`;
       el.gedaan.appendChild(li);
+      // De stap staat nu in het lijstje: de open vraag en het invoervak kunnen weg.
+      el.vraag.hidden = true;
+      el.invoerblok.hidden = true;
+      el.keuzes.hidden = true;
     }
     const laatste = staat.stap === stappen.length - 1;
     if (laatste) tel(true);

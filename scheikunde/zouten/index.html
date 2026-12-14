@@ -5,82 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oefenen met zouten – Scheikunde</title>
   <link rel="stylesheet" href="../../style.css">
-  <style>
-    main { max-width: 760px; }
-    .ok-kleur { --ok: #1f8a4c; --fout: #c0392b; }
-    @media (prefers-color-scheme: dark) { .ok-kleur { --ok: #5fd38d; --fout: #ff7b6b; } }
-
-    .kiezer { margin-bottom: 1.25rem; display: grid; gap: .6rem; }
-    .groep { display: flex; gap: .75rem; align-items: baseline; }
-    .groepkop { border: none; background: none; padding: .35rem 0; font-weight: 700; color: var(--text); min-width: 5.5rem; text-align: left; }
-    .groepkop:hover { color: var(--accent); }
-    .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-    @media (max-width: 560px) { .groep { flex-direction: column; gap: .25rem; } }
-    .chip { position: relative; }
-    .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-    .chip span {
-      display: inline-block; padding: .35rem .8rem; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--card); color: var(--muted);
-      font-size: .9rem; user-select: none;
-    }
-    .chip input:checked + span { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-    .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-    .kaart {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 1.5rem; margin-bottom: 1.25rem;
-    }
-    .soort { font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
-    .vraag { font-size: 1.15rem; margin: .4rem 0 1rem; }
-    .intro-opgave { margin: .4rem 0 .75rem; font-size: 1.05rem; }
-    .gedaan { list-style: none; padding: 0; margin: 0 0 .5rem; color: var(--muted); font-size: .95rem; }
-    .gedaan li { margin: .2rem 0; }
-    .gedaan .antw { color: var(--ok); font-weight: 600; margin-left: .3rem; }
-    .gedaan .antw::before { content: "✓ "; }
-    .letter { font-weight: 700; }
-    .invoerrij { display: flex; gap: .5rem; align-items: center; }
-    .invoerrij .eenheid { font-size: 1.1rem; color: var(--muted); min-width: 3rem; }
-    #invoer {
-      width: 100%; font: inherit; font-size: 1.1rem; padding: .6rem .75rem;
-      border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
-    }
-    #invoer:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
-    .voorbeeld { min-height: 1.8rem; margin: .4rem 0 .2rem; font-size: 1.15rem; }
-    .voorbeeld:not(:empty)::before { content: "Zo lees ik het: "; color: var(--muted); font-size: .85rem; }
-    .hulp { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
-    .hulp[hidden], [hidden] { display: none !important; }
-    .hulp button { font: inherit; font-size: .9rem; padding: .2rem .6rem; }
-
-    button {
-      font: inherit; padding: .5rem 1rem; border-radius: 8px; cursor: pointer;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    }
-    button:hover { border-color: var(--accent); }
-    button.hoofd { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    @media (prefers-color-scheme: dark) { button.hoofd { color: #10131a; } }
-    button[hidden] { display: none; }
-    .knoppen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-    .keuzes { display: flex; gap: .5rem; flex-wrap: wrap; }
-    .keuzes button { min-width: 10rem; }
-
-    .feedback { margin-top: 1rem; padding: .75rem 1rem; border-radius: 8px; display: none; }
-    .feedback.goed { display: block; border: 1px solid var(--ok); color: var(--ok); }
-    .feedback.fout { display: block; border: 1px solid var(--fout); color: var(--text); }
-    .feedback.fout::before { content: "✗ "; color: var(--fout); font-weight: 700; }
-    .feedback.goed::before { content: "✓ "; font-weight: 700; }
-    .uitleg { margin-top: 1rem; padding: .75rem 1rem; border-radius: 8px; background: var(--bg); display: none; }
-    .uitleg.zichtbaar { display: block; }
-    .uitleg ol { margin: .25rem 0; padding-left: 1.25rem; }
-    .uitleg .kop { font-weight: 600; font-size: .85rem; color: var(--muted); }
-
-    .score { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem; color: var(--muted); font-size: .95rem; }
-    .score b { color: var(--text); }
-    .score button { font-size: .8rem; padding: .2rem .6rem; }
-    details { margin-top: 1.5rem; color: var(--muted); }
-    details summary { cursor: pointer; color: var(--text); }
-    details code { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 0 .3rem; }
-    details li { margin: .2rem 0; }
-  </style>
+  <link rel="stylesheet" href="oefen.css">
 </head>
 <body class="ok-kleur">
   <main>
@@ -109,6 +34,7 @@
         </div>
         <div class="voorbeeld" id="voorbeeld"></div>
       </div>
+      <div class="tabelblok" id="tabel" hidden></div>
       <div class="keuzes" id="keuzes"></div>
 
       <div class="knoppen">
