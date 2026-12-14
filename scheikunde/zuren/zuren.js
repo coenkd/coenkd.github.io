@@ -484,47 +484,6 @@
     };
   }
 
-  function maakEquivalentie() {
-    const v = kies(['acetaat', 'ammoniak', 'azijnzuur']);
-    // Getallen zo dat de concentratie bij het equivalentiepunt minstens 0,10 M is (x mag dan verwaarloosd worden).
-    const Vm = kies([10.00, 20.00, 25.00]), ct = kies([0.200, 0.250, 0.500]);
-    const Ve = Math.round(rnd(Vm, Math.min(2 * Vm, 45)) * 100) / 100;
-    const n = Ve * ct, Vt = Vm + Ve, c = n / Vt;
-    const zwakZuurOver = v !== 'azijnzuur';
-    const K = v === 'acetaat' ? 1.8e-5 : v === 'ammoniak' ? KW / 1.8e-5 : KW / 1.8e-5;
-    const x = losBenaderd(K, c), xb = losExact(K, c);
-    const ph = zwakZuurOver ? -lg(x) : 14 + lg(x);
-    const info = {
-      acetaat: { stof: 'natriumacetaat', titrant: 'zoutzuur', ontstaat: AZIJN.ha, r: `${AZIJN.a} + ${H3O} → ${AZIJN.ha} + H<sub>2</sub>O` },
-      ammoniak: { stof: 'ammoniak', titrant: 'zoutzuur', ontstaat: 'NH<sub>4</sub><sup>+</sup>', r: `NH<sub>3</sub> + ${H3O} → NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O` },
-      azijnzuur: { stof: 'azijnzuur', titrant: 'natronloog', ontstaat: AZIJN.a, r: `${AZIJN.ha} + ${OH} → ${AZIJN.a} + H<sub>2</sub>O` },
-    }[v];
-    const stappen = [
-      smaakStap('titratie', `Bij een titratie reageert ${info.stof} aflopend: ${info.r}. Bij het equivalentiepunt is alles omgezet en blijft alleen ${info.ontstaat} over. Daarna reken je de pH uit zoals bij zwak 1.`),
-      getalStap({ vraag: `Hoeveel mmol ${info.ontstaat} is er bij het equivalentiepunt ontstaan?`, eenheid: 'mmol', waarde: n, sig: 3,
-        hint: `n = c × V: mL × M = mmol ${info.titrant}. De reactie verloopt 1 : 1.`, uitwerking: `${getal(Ve, 4)} × ${getal(ct, 3)} = <b>${getal(n, 3)} mmol ${info.ontstaat}</b>` }),
-      getalStap({ vraag: `Bereken de concentratie ${info.ontstaat} bij het equivalentiepunt.`, eenheid: 'M', waarde: c, sig: 3,
-        hint: 'c = n / V, met V het totale volume: monster + toegevoegde titrant.',
-        uitwerking: `${getal(n, 3)} mmol / (${getal(Vm, 4)} + ${getal(Ve, 4)}) mL = <b>${sci(c, 3)} M</b>`,
-        fouten: [{ waarde: n / Vm, msg: `Na de titratie is het volume groter: ${getal(Vm, 4)} + ${getal(Ve, 4)} mL.` }] }),
-    ];
-    if (v !== 'acetaat') {
-      stappen.push(getalStap({ vraag: v === 'ammoniak' ? 'Bereken K<sub>z</sub> van NH<sub>4</sub><sup>+</sup>.' : `Bereken K<sub>b</sub> van ${AZIJN.a}.`, eenheid: '', waarde: K, sig: 2,
-        hint: 'K<sub>z</sub> · K<sub>b</sub> = K<sub>w</sub> (of zoek op in Binas tabel 49).', uitwerking: `1,0·10<sup>−14</sup> / 1,8·10<sup>−5</sup> = <b>${sci(K, 2)}</b>`,
-        fouten: [{ waarde: 1.8e-5, msg: 'Dat is K van het geconjugeerde deeltje. Gebruik K<sub>z</sub> · K<sub>b</sub> = K<sub>w</sub>.' }] }));
-    }
-    stappen.push(getalStap({ vraag: `Bereken [${zwakZuurOver ? H3O : OH}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
-      hint: `BOE-schema met ${zwakZuurOver ? 'K<sub>z</sub>' : 'K<sub>b</sub>'}. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: K = x² / c, dus x = √(K · c).`,
-      uitwerking: `${boe([info.ontstaat, zwakZuurOver ? (v === 'acetaat' ? AZIJN.a : 'NH<sub>3</sub>') : AZIJN.ha, zwakZuurOver ? H3O : OH], sci(c, 3))}K = ${sci(K, 2)}; c ≥ 0,10 M, dus x verwaarlozen: x = √(K · c) = <b>${sci(x)} M</b>` }));
-    stappen.push(phStap({ waarde: ph, ook: [zwakZuurOver ? -lg(xb) : 14 + lg(xb)], dec: 2, eind: true,
-      hint: zwakZuurOver ? `pH = −log[${H3O}].` : 'pOH = −log[OH⁻], pH = 14,00 − pOH.', uitwerking: `pH = <b>${ph2(ph)}</b>` }));
-    return {
-      soort: 'eqpunt',
-      intro: `${getal(Vm, 4)} mL van een oplossing met alleen ${info.stof} wordt getitreerd met ${getal(ct, 3)} M ${info.titrant}. Het equivalentiepunt ligt bij ${getal(Ve, 4)} mL. Bereken de pH bij het equivalentiepunt.`,
-      stappen,
-    };
-  }
-
   function maakTitratie() {
     const v = kies(['azijnzuur', 'azijnzuur', 'ammoniak', 'sterk']);
     const verdund = v !== 'sterk' && Math.random() < 0.5;
@@ -592,7 +551,6 @@
     ['zwakc0', maakZwakC0, 'Zwak 2: beginhoeveelheid bij gegeven pH', '2 · Beginhoeveelheid', 'Zwak'],
     ['verhouding', maakVerhouding, 'Zwak 3: verhouding of % geïoniseerd', '3 · Verhouding / %', 'Zwak'],
     ['titratie', maakTitratie, 'Titratie: concentratie bepalen', 'Concentratie bepalen', 'Titratie'],
-    ['eqpunt', maakEquivalentie, 'Titratie: pH bij het equivalentiepunt', 'pH bij equivalentiepunt', 'Titratie'],
   ];
   for (const [k, maker, titel, kort, groep] of lijst) {
     MAKERS[k] = maker;
