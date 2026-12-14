@@ -96,3 +96,7 @@ details li { margin: .2rem 0; }
 .rekentabel input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .rekentabel input.fout { border-color: var(--fout); outline: 2px solid var(--fout); }
 .gedaan .antw .rekentabel { display: none; }
+
+/* Eerst zelf het eindantwoord; stap voor stap mag ook */
+.direct-uitleg { font-size: .9rem; color: var(--muted); margin-top: .35rem; }
+.uitleg p { margin: .4rem 0 .7rem; }

@@ -17,6 +17,7 @@
     details.kaart-uitleg { margin: 0 0 1.25rem; }
     details.kaart-uitleg summary { font-weight: 600; }
   </style>
+  <link rel="stylesheet" href="../katex/katex.min.css">
 </head>
 <body class="ok-kleur" data-opslag="zuren-oefenen-v1">
   <main>
@@ -31,10 +32,10 @@
           <h3>Sterk zuur of sterke base</h3>
           <p class="herken">Herken: zoutzuur, salpeterzuur, natronloog, kaliloog, Ba(OH)<sub>2</sub>, Ca(OH)<sub>2</sub>. Geen K nodig.</p>
           <ol>
-            <li>Concentratie: c = n / V. Volledig geïoniseerd: [H<sub>3</sub>O<sup>+</sup>] = c, of [OH<sup>−</sup>] = c × aantal OH<sup>−</sup>.</li>
-            <li>pH = −log[H<sub>3</sub>O<sup>+</sup>], of eerst pOH en dan pH = 14,00 − pOH. Terug: [H<sub>3</sub>O<sup>+</sup>] = 10<sup>−pH</sup>.</li>
+            <li>\(c = \dfrac{n}{V}\). Volledig geïoniseerd: \([\mathrm{H_3O^+}] = c\), of \([\mathrm{OH^-}] = c \times\) aantal OH<sup>−</sup>.</li>
+            <li>\(\mathrm{pH} = -\log[\mathrm{H_3O^+}]\), of eerst de pOH en dan \(\mathrm{pH} = 14{,}00 - \mathrm{pOH}\). Terug: \([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\).</li>
             <li>Verdunnen: de concentratie gedeeld door de verdunningsfactor.</li>
-            <li>(Gedeeltelijk) neutraliseren: mol H<sub>3</sub>O<sup>+</sup> en mol OH<sup>−</sup> uitrekenen (n = c × V), aftrekken (1 : 1), dan c = n / V met het totale volume.</li>
+            <li>(Gedeeltelijk) neutraliseren: mol H<sub>3</sub>O<sup>+</sup> en mol OH<sup>−</sup> uitrekenen met \(n = c \cdot V\), aftrekken (1 : 1), dan \(c = \dfrac{n}{V}\) met het totale volume.</li>
           </ol>
         </div>
         <div class="smaak">
@@ -42,36 +43,36 @@
           <p class="herken">Herken: de concentratie van een zwak zuur of zwakke base is gegeven (ook een zout als natriumacetaat of ammoniumchloride); de pH wordt gevraagd.</p>
           <ol>
             <li>Reactie met water (⇌) en een BOE-schema.</li>
-            <li>K<sub>z</sub> of K<sub>b</sub> uit Binas 49, of K<sub>b</sub> = K<sub>w</sub> / K<sub>z</sub>.</li>
-            <li>K = x² / (c − x). Is c ≥ 0,10 M, dan verwaarloos je x naast c: x = √(K · c).</li>
-            <li>x = [H<sub>3</sub>O<sup>+</sup>] of [OH<sup>−</sup>], dan de pH.</li>
+            <li>\(K_\mathrm{z}\) of \(K_\mathrm{b}\) uit Binas 49, of \(K_\mathrm{b} = \dfrac{K_\mathrm{w}}{K_\mathrm{z}}\).</li>
+            <li>\(K = \dfrac{x^2}{c - x}\). Is c ≥ 0,10 M, dan verwaarloos je x naast c: \(K = \dfrac{x^2}{c}\), dus \(x = \sqrt{K \cdot c}\).</li>
+            <li>\(x = [\mathrm{H_3O^+}]\) of \([\mathrm{OH^-}]\), dan de pH.</li>
           </ol>
         </div>
         <div class="smaak">
           <h3><span class="nr">Zwak 2</span> Beginhoeveelheid bij gegeven pH</h3>
           <p class="herken">Herken: de pH is gegeven; gevraagd wordt hoeveel zwak zuur of zwakke base er is opgelost (concentratie of gram).</p>
           <ol>
-            <li>Uit de pH: x = [H<sub>3</sub>O<sup>+</sup>] (of via de pOH [OH<sup>−</sup>]).</li>
-            <li>BOE-schema: x verwaarlozen naast c<sub>0</sub>, dus K = x² / c<sub>0</sub> en c<sub>0</sub> = x² / K.</li>
-            <li>Eventueel verder: n = c<sub>0</sub> × V, m = n × M.</li>
+            <li>Uit de pH: \(x = [\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\) (of via de pOH \([\mathrm{OH^-}]\)).</li>
+            <li>BOE-schema: x verwaarlozen naast c<sub>0</sub>, dus \(K = \dfrac{x^2}{c_0}\) en \(c_0 = \dfrac{x^2}{K}\).</li>
+            <li>Eventueel verder: \(n = c_0 \cdot V\) en \(m = n \cdot M\).</li>
           </ol>
         </div>
         <div class="smaak">
           <h3><span class="nr">Zwak 3</span> Verhouding of % geïoniseerd</h3>
           <p class="herken">Herken: de pH is gegeven; gevraagd wordt de verhouding zuur / geconjugeerde base of welk percentage geïoniseerd is.</p>
           <ol>
-            <li>[H<sub>3</sub>O<sup>+</sup>] = 10<sup>−pH</sup>; K<sub>z</sub> opzoeken in Binas 49.</li>
-            <li>[A<sup>−</sup>] / [HA] = K<sub>z</sub> / [H<sub>3</sub>O<sup>+</sup>].</li>
-            <li>% geïoniseerd = [A<sup>−</sup>] / ([HA] + [A<sup>−</sup>]) × 100%.</li>
+            <li>\([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\); \(K_\mathrm{z}\) opzoeken in Binas 49.</li>
+            <li>\(\dfrac{[\mathrm{A^-}]}{[\mathrm{HA}]} = \dfrac{K_\mathrm{z}}{[\mathrm{H_3O^+}]}\)</li>
+            <li>\(\%\ \text{geïoniseerd} = \dfrac{[\mathrm{A^-}]}{[\mathrm{HA}] + [\mathrm{A^-}]} \times 100\%\)</li>
           </ol>
         </div>
         <div class="smaak">
           <h3>Titratie</h3>
           <p class="herken">Herken: buret, equivalentiepunt, toegevoegd volume.</p>
           <ol>
-            <li>n(titrant) = c × V, met V in liter.</li>
+            <li>\(n(\text{titrant}) = c \cdot V\), met V in liter.</li>
             <li>Reactievergelijking: verhouding zuur : base (vaak 1 : 1).</li>
-            <li>mol in de portie; c = n / V met het volume van de portie. Let op een eventuele verdunning.</li>
+            <li>mol in de portie; \(c = \dfrac{n}{V}\) met het volume van de portie. Let op een eventuele verdunning.</li>
           </ol>
         </div>
       </div>
@@ -100,6 +101,7 @@
         <button class="hoofd" id="controleer" type="button">Controleer</button>
         <button id="geen" type="button" hidden>Geen neerslag</button>
         <button id="hint" type="button">Hint</button>
+        <button id="stapvoorstap" type="button" hidden>Stap voor stap</button>
         <button id="toon" type="button">Uitwerking</button>
         <button class="hoofd" id="volgende" type="button" hidden>Volgende vraag →</button>
       </div>
@@ -127,6 +129,8 @@
     <footer>Zie je een fout in een opgave? Laat het je docent weten.</footer>
   </main>
 
+  <script src="../katex/katex.min.js"></script>
+  <script src="../katex/auto-render.min.js"></script>
   <script>window.ALLEEN_REKENHULP = true;</script>
   <script src="../zouten/zouten.js"></script>
   <script src="../zouten/rekenen.js"></script>

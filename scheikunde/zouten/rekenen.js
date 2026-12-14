@@ -23,6 +23,14 @@
   const SIG = 3;
 
   // ---- getallen tonen en lezen ----
+  // Formules in LaTeX; app.js laat KaTeX alles tussen \( en \) opmaken.
+  const tex = s => '\\(' + s + '\\)';
+  const tx = h => String(h).replace(/·10<sup>([^<]*)<\/sup>/g, ' \\cdot 10^{$1}').replace(/−/g, '-').replace(/,/g, '{,}');
+  const TG = (x, sig) => tx(getal(x, sig));
+  // Ion of formule in HTML (NO<sub>3</sub><sup>−</sup>) naar LaTeX.
+  const chemT = h => '\\mathrm{' + String(h).replace(/<sub>(.*?)<\/sub>/g, '_{$1}').replace(/<sup>(.*?)<\/sup>/g, '^{$1}').replace(/−/g, '-').replace(/<[^>]*>/g, '') + '}';
+  const cT = ion => '[' + chemT(ionHTML(ion)) + ']';
+
   function getal(x, sig) {
     sig = sig || SIG;
     x = x * (1 + 1e-12);   // 0,009375 afronden naar 0,00938 (niet 0,00937 door een afrondingsfoutje)
@@ -132,8 +140,8 @@
     const stappen = [
       getalStap({
         vraag: `Bereken het aantal mol ${z.naam}.`, eenheid: 'mol', waarde: n,
-        hint: 'n = m / M. Bereken de molaire massa met de atoommassa’s uit Binas tabel 99.',
-        uitwerking: `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>n = ${getal(massa)} / ${mm(z.formule)} = <b>${getal(n)} mol</b>`,
+        hint: `${tex('n = \\dfrac{m}{M}')}. Bereken de molaire massa met de atoommassa’s uit Binas tabel 99.`,
+        uitwerking: `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>${tex(`n = \\dfrac{m}{M} = \\dfrac{${TG(massa)}\\ \\mathrm{g}}{${tx(mm(z.formule))}\\ \\mathrm{g/mol}}`)} = <b>${getal(n)} mol</b>`,
         fouten: [
           { waarde: massa, msg: 'Dit is de massa. Deel door de molaire massa om het aantal mol te krijgen.' },
           { waarde: massa * M, msg: 'Je moet door de molaire massa delen, niet ermee vermenigvuldigen.' },
@@ -141,8 +149,8 @@
       }),
       getalStap({
         vraag: 'Bereken de molariteit van de oplossing.', eenheid: 'M', waarde: mv,
-        hint: 'c = n / V, met V het volume van de oplossing in liter.',
-        uitwerking: `c = n / V = ${getal(n)} mol / ${getal(V.v / 1000)} L = <b>${getal(mv)} M</b>`,
+        hint: `${tex('c = \\dfrac{n}{V}')}, met V het volume van de oplossing in liter.`,
+        uitwerking: `${tex(`c = \\dfrac{n}{V} = \\dfrac{${TG(n)}\\ \\mathrm{mol}}{${TG(V.v / 1000)}\\ \\mathrm{L}}`)} = <b>${getal(mv)} M</b>`,
         fouten: [
           { waarde: n / V.v, msg: 'Reken het volume eerst om van mL naar L.' },
           { waarde: n * V.v / 1000, msg: 'Molariteit is n gedeeld door het volume, niet keer het volume.' },
@@ -155,7 +163,7 @@
       stappen.push(getalStap({
         vraag: `Bereken [${ionHTML(ion)}] in deze oplossing.`, eenheid: 'M', waarde: mv * k,
         hint: `Schrijf de oplosvergelijking op. Hoeveel ${ionHTML(ion)}-ionen komen er vrij uit één ${fHTML(z.formule)}?`,
-        uitwerking: `${vglHTML(oplosVerwacht(z).L, oplosVerwacht(z).R)}<br>[${ionHTML(ion)}] = ${k} × ${getal(mv)} = <b>${getal(mv * k)} M</b>`,
+        uitwerking: `${vglHTML(oplosVerwacht(z).L, oplosVerwacht(z).R)}<br>${tex(`${cT(ion)} = ${k} \\times ${TG(mv)}`)} = <b>${getal(mv * k)} M</b>`,
         fouten: [{ waarde: mv, msg: `Dit is de molariteit van het zout. ${meer(k, ion, z)}` }],
         eind: true,
       }));
@@ -173,7 +181,7 @@
   // rijen: [{ label, cellen: [{ tekst } | { chk, naam } | null] }]; chk is een getalStap.
   function tabelStap(o) {
     return {
-      invoer: 'tabel', vraag: o.vraag, hint: o.hint, uitwerking: o.uitwerking, kort: o.kort,
+      invoer: 'tabel', vraag: o.vraag, hint: o.hint, uitwerking: o.uitwerking, kort: o.kort, direct: o.direct,
       tabel: { boven: o.boven || '', kolommen: o.kolommen, rijen: o.rijen, kolomKop: o.kolomKop || '', klasse: o.klasse || '' },
       controleer(waarden) {
         let i = 0, msg = null, noot = null;
@@ -208,8 +216,8 @@
           { waarde: c.v * V.v, msg: 'Deel nog door 1000: de molariteit geldt per 1000 mL.' },
           { waarde: c.v / V.v, msg: 'Kijk naar de tabel: ? = ' + c.t + ' × ' + V.t + ' / 1000.' }] }), vast(V.t)] },
       ],
-      hint: `${c.t} M betekent ${c.t} mol ${fHTML(zout.formule)} per 1000 mL oplossing. Hoeveel mol is dat in ${V.t} mL? Je mag ook c = n / V gebruiken: n = c × V (V in liter).`,
-      uitwerking: `${c.t} mol ↔ 1000 mL<br>? mol ↔ ${V.t} mL<br>? = ${c.t} × ${V.t} / 1000 = <b>${getal(n)} mol ${fHTML(zout.formule)}</b><br>Of met c = n / V: n = c × V = ${c.t} × ${getal(V.v / 1000)} L = ${getal(n)} mol`,
+      hint: `${c.t} M betekent ${c.t} mol ${fHTML(zout.formule)} per 1000 mL oplossing. Hoeveel mol is dat in ${V.t} mL? Je mag ook ${tex('c = \\dfrac{n}{V}')} gebruiken: ${tex('n = c \\cdot V')} (V in liter).`,
+      uitwerking: `${c.t} mol ↔ 1000 mL<br>? mol ↔ ${V.t} mL<br>${tex(`? = \\dfrac{${tx(c.t)} \\times ${tx(V.t)}}{1000}`)} = <b>${getal(n)} mol ${fHTML(zout.formule)}</b><br>Of met ${tex('c = \\dfrac{n}{V}')}: ${tex(`n = c \\cdot V = ${tx(c.t)} \\times ${TG(V.v / 1000)}\\ \\mathrm{L}`)} = ${getal(n)} mol`,
       kort: `${getal(n)} mol ${fHTML(zout.formule)}`,
     });
   }
@@ -244,8 +252,8 @@
         verhoudingsStap(z, V, c),
         getalStap({
           vraag: `Hoeveel gram ${z.naam} moet je afwegen?`, eenheid: 'g', waarde: g, eind: true,
-          hint: 'm = n × M. Bereken de molaire massa met Binas tabel 99.',
-          uitwerking: `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>m = ${getal(n)} mol × ${mm(z.formule)} g/mol = <b>${getal(g)} g</b>`,
+          hint: `${tex('m = n \\cdot M')}. Bereken de molaire massa met Binas tabel 99.`,
+          uitwerking: `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>${tex(`m = n \\cdot M = ${TG(n)}\\ \\mathrm{mol} \\times ${tx(mm(z.formule))}\\ \\mathrm{g/mol}`)} = <b>${getal(g)} g</b>`,
           fouten: [
             { waarde: n, msg: 'Dit is het aantal mol. Vermenigvuldig met de molaire massa om grammen te krijgen.' },
             { waarde: n / M, msg: 'Vermenigvuldig met de molaire massa, niet delen.' },
@@ -270,19 +278,19 @@
         getalStap({
           vraag: `Bereken [${ionHTML(z.c)}].`, eenheid: 'M', waarde: c.v * z.nc,
           hint: 'Gebruik de verhouding uit de oplosvergelijking.',
-          uitwerking: `[${ionHTML(z.c)}] = ${z.nc} × ${c.t} = <b>${getal(c.v * z.nc)} M</b>`,
+          uitwerking: `${tex(`${cT(z.c)} = ${z.nc} \\times ${tx(c.t)}`)} = <b>${getal(c.v * z.nc)} M</b>`,
           fouten: [{ waarde: c.v, msg: meer(z.nc, z.c, z) }],
         }),
         getalStap({
           vraag: `Bereken [${ionHTML(z.a)}].`, eenheid: 'M', waarde: c.v * z.na,
           hint: 'Gebruik de verhouding uit de oplosvergelijking.',
-          uitwerking: `[${ionHTML(z.a)}] = ${z.na} × ${c.t} = <b>${getal(c.v * z.na)} M</b>`,
+          uitwerking: `${tex(`${cT(z.a)} = ${z.na} \\times ${tx(c.t)}`)} = <b>${getal(c.v * z.na)} M</b>`,
           fouten: [{ waarde: c.v, msg: meer(z.na, z.a, z) }],
         }),
         getalStap({
           vraag: `Hoeveel mol ${ionHTML(z.a)} zit er in ${V.t} mL van deze oplossing?`, eenheid: 'mol', waarde: n, eind: true,
           hint: `Verhoudingstabel: ${getal(c.v * z.na)} mol ${ionHTML(z.a)} per 1000 mL. Hoeveel in ${V.t} mL?`,
-          uitwerking: `${getal(c.v * z.na)} mol ↔ 1000 mL<br>? ↔ ${V.t} mL<br>? = <b>${getal(n)} mol</b>`,
+          uitwerking: `${getal(c.v * z.na)} mol ↔ 1000 mL<br>? ↔ ${V.t} mL<br>${tex(`? = \\dfrac{${TG(c.v * z.na)} \\times ${tx(V.t)}}{1000}`)} = <b>${getal(n)} mol</b><br>Of met ${tex('n = c \\cdot V')}: ${tex(`${TG(c.v * z.na)} \\times ${TG(V.v / 1000)}\\ \\mathrm{L}`)} = ${getal(n)} mol`,
           fouten: [{ waarde: V.v / 1000 * c.v, msg: `Gebruik [${ionHTML(z.a)}], niet de molariteit van het zout.` }],
         }),
       ],
@@ -327,8 +335,8 @@
       rijen: [verhoudingRij(z, true), { label: 'mol', cellen: [molCel(z.c, iC), molCel(z.a, iA), vast('')] }],
       hint: `${VERHOUDING_HINT} Het aantal mol van een ion haal je uit de verhoudingstabel en de oplosvergelijking.`,
       uitwerking: `Verhouding ${z.nc} : ${z.na} : 1.` +
-        (iC ? `<br>${getal(iC.nZout)} mol ${fHTML(iC.zout.formule)} geeft ${iC.k > 1 ? iC.k + ' × ' : ''}${getal(iC.nZout)} = <b>${getal(iC.n)} mol ${ionHTML(z.c)}</b>` : '') +
-        (iA ? `<br>${getal(iA.nZout)} mol ${fHTML(iA.zout.formule)} geeft ${iA.k > 1 ? iA.k + ' × ' : ''}${getal(iA.nZout)} = <b>${getal(iA.n)} mol ${ionHTML(z.a)}</b>` : ''),
+        (iC ? `<br>${getal(iC.nZout)} mol ${fHTML(iC.zout.formule)} geeft ${iC.k > 1 ? tex(`${iC.k} \\times ${TG(iC.nZout)}`) + ' = ' : ''}<b>${getal(iC.n)} mol ${ionHTML(z.c)}</b>` : '') +
+        (iA ? `<br>${getal(iA.nZout)} mol ${fHTML(iA.zout.formule)} geeft ${iA.k > 1 ? tex(`${iA.k} \\times ${TG(iA.nZout)}`) + ' = ' : ''}<b>${getal(iA.n)} mol ${ionHTML(z.a)}</b>` : ''),
       kort: `${z.nc} : ${z.na} : 1` + (iC ? `; ${getal(iC.n)} mol ${ionHTML(z.c)}` : '') + (iA ? `; ${getal(iA.n)} mol ${ionHTML(z.a)}` : ''),
     }));
 
@@ -339,7 +347,7 @@
         keuzes: [ionHTML(z.c), ionHTML(z.a)],
         kort: `${ionHTML(bep === iC ? z.c : z.a)} is beperkend`,
         hint: `Reken met de verhouding: hoeveel mol ${ionHTML(z.a)} heb je nodig voor ${getal(iC.n)} mol ${ionHTML(z.c)}?`,
-        uitwerking: `Voor ${getal(iC.n)} mol ${ionHTML(z.c)} is ${z.na}/${z.nc} × ${getal(iC.n)} = ${getal(nodigA)} mol ${ionHTML(z.a)} nodig. Er is ${getal(iA.n)} mol, dus ` +
+        uitwerking: `Voor ${getal(iC.n)} mol ${ionHTML(z.c)} is ${tex(`\\dfrac{${z.na}}{${z.nc}} \\times ${TG(iC.n)} = ${TG(nodigA)}`)} mol ${ionHTML(z.a)} nodig. Er is ${getal(iA.n)} mol, dus ` +
           (katBep ? `genoeg: <b>${ionHTML(z.c)} is beperkend</b>.` : `te weinig: <b>${ionHTML(z.a)} is beperkend</b>.`),
         controleer(i) {
           if ((i === 0) === katBep) return { ok: true };
@@ -370,10 +378,16 @@
           { waarde: nN / Mn, msg: 'Vermenigvuldig met de molaire massa, niet delen.' },
         ] })] },
       ],
-      hint: `Reken met de beperkende stof${nOver === null ? ' (het andere ion is in overmaat)' : ''} en de verhouding. Molaire massa: Binas tabel 99. Massa = mol × g/mol.`,
-      uitwerking: `${getal(bep.n)} mol ${ionHTML(katBep ? z.c : z.a)}${kBep > 1 ? ` / ${kBep}` : ''} = ${getal(nN)} mol ${fHTML(z.formule)}<br>` +
-        `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>${getal(nN)} × ${mm(z.formule)} = <b>${getal(g)} g</b>`,
+      hint: `Reken met de beperkende stof${nOver === null ? ' (het andere ion is in overmaat)' : ''} en de verhouding. Molaire massa: Binas tabel 99. ${tex('m = n \\cdot M')}.`,
+      uitwerking: `${kBep > 1 ? tex(`\\dfrac{${TG(bep.n)}}{${kBep}} = ${TG(nN)}`) : getal(nN)} mol ${fHTML(z.formule)} (uit ${getal(bep.n)} mol ${ionHTML(katBep ? z.c : z.a)}, de beperkende stof)<br>` +
+        `M(${fHTML(z.formule)}) = ${mm(z.formule)} g/mol<br>${tex(`m = n \\cdot M = ${TG(nN)} \\times ${tx(mm(z.formule))}`)} = <b>${getal(g)} g</b>`,
       kort: `${getal(nN)} mol = ${getal(g)} g ${fHTML(z.formule)}`,
+      // Voor wie de hele som in één keer maakt: alleen het eindantwoord.
+      direct: getalStap({ vraag: `Hoeveel gram ${z.naam} slaat er neer?`, eenheid: 'g', waarde: g, eind: true, fouten: [
+        { waarde: nN, msg: 'Dit is het aantal mol neerslag. Vermenigvuldig nog met de molaire massa.' },
+        nOver !== null && { waarde: nOver * Mn, msg: 'Je rekent met het ion dat in overmaat is. Welk ion raakt als eerste op?' },
+        kBep > 1 && { waarde: bep.n * Mn, msg: `Let op de verhouding in de neerslagvergelijking: ${kBep} ${ionHTML(katBep ? z.c : z.a)} geeft 1 ${fHTML(z.formule)}.` },
+      ] }),
     }));
     return stappen;
   }
@@ -431,13 +445,13 @@
       getalStap({
         vraag: `Hoeveel mol ${ionHTML(Y)} heb je toegevoegd?`, eenheid: 'mol', waarde: nY,
         hint: `Hoeveel ${ionHTML(Y)}-ionen zitten er in één ${fHTML(z2.formule)}? Kijk naar de oplosvergelijking.`,
-        uitwerking: kY2 > 1 ? `${kY2} × ${getal(nZ2)} = <b>${getal(nY)} mol ${ionHTML(Y)}</b>` : `<b>${getal(nY)} mol ${ionHTML(Y)}</b>`,
+        uitwerking: kY2 > 1 ? `${tex(`${kY2} \\times ${TG(nZ2)}`)} = <b>${getal(nY)} mol ${ionHTML(Y)}</b>` : `<b>${getal(nY)} mol ${ionHTML(Y)}</b>`,
         fouten: [kY2 > 1 && { waarde: nZ2, msg: meer(kY2, Y, z2) }],
       }),
       getalStap({
         vraag: `Hoeveel mol ${ionHTML(X)} zat er in de oplossing?`, eenheid: 'mol', waarde: nX,
         hint: `Alle ${ionHTML(X)} is precies neergeslagen. Gebruik de verhouding ${ionHTML(X)} : ${ionHTML(Y)} uit de neerslagvergelijking.`,
-        uitwerking: `${ionHTML(X)} : ${ionHTML(Y)} = ${kXN} : ${kYN}, dus ${getal(nY)} × ${kXN}/${kYN} = <b>${getal(nX)} mol ${ionHTML(X)}</b>`,
+        uitwerking: `${ionHTML(X)} : ${ionHTML(Y)} = ${kXN} : ${kYN}, dus ${tex(`${TG(nY)} \\times \\dfrac{${kXN}}{${kYN}}`)} = <b>${getal(nX)} mol ${ionHTML(X)}</b>`,
         fouten: [
           kXN !== kYN && { waarde: nY, msg: `Kijk naar de verhouding in de neerslagvergelijking: ${kXN} ${ionHTML(X)} reageert met ${kYN} ${ionHTML(Y)}.` },
           kXN !== kYN && { waarde: nY * kYN / kXN, msg: `De verhouding is omgedraaid: ${kXN} ${ionHTML(X)} reageert met ${kYN} ${ionHTML(Y)}.` },
@@ -446,7 +460,7 @@
       getalStap({
         vraag: `Bereken [${ionHTML(X)}] in de oorspronkelijke oplossing.`, eenheid: 'M', waarde: cX, eind: kX1 === 1,
         hint: `Verhoudingstabel: ${getal(nX)} mol in ${V1.t} mL. Hoeveel mol is dat per 1000 mL?`,
-        uitwerking: `${getal(nX)} mol ↔ ${V1.t} mL<br>? ↔ 1000 mL<br>[${ionHTML(X)}] = <b>${getal(cX)} M</b>`,
+        uitwerking: `${getal(nX)} mol ↔ ${V1.t} mL<br>? ↔ 1000 mL<br>${tex(`${cT(X)} = \\dfrac{${TG(nX)} \\times 1000}{${tx(V1.t)}}`)} = <b>${getal(cX)} M</b><br>Of met ${tex('c = \\dfrac{n}{V}')}: ${tex(`\\dfrac{${TG(nX)}}{${TG(V1.v / 1000)}\\ \\mathrm{L}}`)} = ${getal(cX)} M`,
         fouten: [
           { waarde: nX / ((V1.v + V2.v) / 1000), msg: 'Gebruik het volume van de oorspronkelijke oplossing, niet het totale volume na het toevoegen.' },
           { waarde: nX, msg: `Dit is het aantal mol in ${V1.t} mL. Molariteit is per 1000 mL.` },
@@ -458,7 +472,7 @@
         vraag: `De oplossing is gemaakt van ${z1.naam}. Bereken de molariteit van deze ${z1.naam}-oplossing.`,
         eenheid: 'M', waarde: cX / kX1, eind: true,
         hint: `Schrijf de oplosvergelijking van ${z1.naam} op. Hoeveel ${ionHTML(X)} geeft één ${fHTML(z1.formule)}?`,
-        uitwerking: `${meer(kX1, X, z1)} c = ${getal(cX)} / ${kX1} = <b>${getal(cX / kX1)} M</b>`,
+        uitwerking: `${meer(kX1, X, z1)} ${tex(`c = \\dfrac{${TG(cX)}}{${kX1}}`)} = <b>${getal(cX / kX1)} M</b>`,
         fouten: [
           { waarde: cX, msg: `Dit is [${ionHTML(X)}]. ${meer(kX1, X, z1)}` },
           { waarde: cX * kX1, msg: `Andersom: ${meer(kX1, X, z1)} Het zout is dus minder geconcentreerd dan het ion.` },

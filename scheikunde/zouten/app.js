@@ -10,7 +10,7 @@
     kiezer: $('kiezer'), soort: $('soort'), intro: $('intro'), gedaan: $('gedaan'), vraag: $('vraag'),
     invoerblok: $('invoerblok'), invoer: $('invoer'), eenheid: $('eenheid'), hulp: $('hulp'),
     voorbeeld: $('voorbeeld'), keuzes: $('keuzes'), tabel: $('tabel'),
-    controleer: $('controleer'), geen: $('geen'), hint: $('hint'), toon: $('toon'),
+    controleer: $('controleer'), geen: $('geen'), hint: $('hint'), toon: $('toon'), stapvoorstap: $('stapvoorstap'),
     volgende: $('volgende'), feedback: $('feedback'), uitleg: $('uitleg'), score: $('score'), reset: $('reset'),
   };
 
@@ -88,7 +88,14 @@
     if (recent.length > 8) recent.shift();
     huidig = v;
     stappen = v.stappen || [v];
-    staat = { geteld: false, stap: 0, wacht: false };
+    staat = { geteld: false, stap: 0, wacht: false, direct: false, stapsgewijs: false };
+    // Rekenopgaven met meerdere stappen: eerst alleen het eindantwoord vragen.
+    // Stappen met 'altijd' (zoals 'Welk type opgave is dit?') komen daar wel eerst.
+    const laatste = stappen[stappen.length - 1];
+    staat.vanaf = 0;
+    while (staat.vanaf < stappen.length && stappen[staat.vanaf].altijd) staat.vanaf++;
+    staat.eind = laatste.invoer === 'getal' ? laatste : laatste.direct || null;
+    if (stappen.length - staat.vanaf < 2) staat.eind = null;
     el.soort.textContent = Z.SOORTEN[v.soort].titel;
     el.intro.innerHTML = v.intro || '';
     el.intro.hidden = !v.intro;
@@ -98,15 +105,21 @@
     toonStap();
   }
 
+  const huidigeStap = () => staat.direct ? staat.eind : stappen[staat.stap];
+
   function toonStap() {
-    const s = stappen[staat.stap];
+    staat.direct = !!staat.eind && !staat.stapsgewijs && staat.stap === staat.vanaf;
+    const s = huidigeStap();
     const meer = stappen.length > 1;
     staat.wacht = false;
-    el.vraag.innerHTML = (meer ? `<span class="letter">${LETTERS[staat.stap]})</span> ` : '') + s.vraag;
+    el.vraag.innerHTML = staat.direct
+      ? `${s.vraag}<div class="direct-uitleg">Reken het zelf uit en geef het eindantwoord. Lastig? Kies <b>Stap voor stap</b>.</div>`
+      : (meer ? `<span class="letter">${LETTERS[staat.stap]})</span> ` : '') + s.vraag;
     el.uitleg.className = 'uitleg';
     el.uitleg.innerHTML = '';
     el.volgende.hidden = true;
-    el.hint.hidden = !s.hint;
+    el.hint.hidden = !s.hint || staat.direct;
+    if (el.stapvoorstap) el.stapvoorstap.hidden = !staat.direct;
     el.toon.hidden = false;
     el.geen.hidden = !s.geenKnop;
 
@@ -164,7 +177,7 @@
   }
   const tabelVakjes = () => [...el.tabel.querySelectorAll('input')];
   function controleerNu() {
-    const s = stappen[staat.stap];
+    const s = huidigeStap();
     if (s.invoer === 'tabel') verwerk(tabelVakjes().map(v => v.value));
     else verwerk(el.invoer.value);
   }
@@ -183,7 +196,7 @@
   function stapAf(s) {
     if (stappen.length > 1) {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="letter">${LETTERS[staat.stap]})</span> ${s.vraag} <span class="antw">${s.kort || ''}</span>`;
+      li.innerHTML = `<span class="letter">${staat.direct ? '→' : LETTERS[staat.stap] + ')'}</span> ${s.vraag} <span class="antw">${s.kort || ''}</span>`;
       el.gedaan.appendChild(li);
       // De stap staat nu in het lijstje: de open vraag en het invoervak kunnen weg.
       el.vraag.hidden = true;
@@ -192,8 +205,9 @@
       if (el.tabel) el.tabel.hidden = true;
     }
     if (el.tabel) tabelVakjes().forEach(v => { v.disabled = true; });
-    const laatste = staat.stap === stappen.length - 1;
+    const laatste = staat.direct || staat.stap === stappen.length - 1;
     if (laatste) tel(true);
+    if (el.stapvoorstap) el.stapvoorstap.hidden = true;
     staat.wacht = true;
     el.controleer.hidden = true;
     el.geen.hidden = true;
@@ -207,12 +221,15 @@
 
   function verwerk(antwoord) {
     if (staat.wacht) return;
-    const s = stappen[staat.stap];
+    const s = huidigeStap();
     const r = s.controleer(antwoord);
     if (r.ok) {
       el.feedback.className = 'feedback goed';
-      el.feedback.innerHTML = 'Goed!' + (r.noot ? ' ' + r.noot : '');
-      if (stappen.length > 1 && staat.stap < stappen.length - 1) {
+      el.feedback.innerHTML = (staat.direct ? 'Goed, in één keer het eindantwoord!' : 'Goed!') + (r.noot ? ' ' + r.noot : '');
+      if (staat.direct) {
+        stapAf(s);
+        el.toon.hidden = false;   // de volledige uitwerking mag je dan nog bekijken
+      } else if (stappen.length > 1 && staat.stap < stappen.length - 1) {
         // Meteen door naar de volgende stap.
         stapAfStil(s);
       } else {
@@ -221,7 +238,9 @@
     } else {
       tel(false);
       el.feedback.className = 'feedback fout';
-      el.feedback.innerHTML = r.msg;
+      el.feedback.innerHTML = staat.direct
+        ? r.msg.replace(' Gebruik de hint of bekijk de uitwerking.', '') + ' Lukt het niet? Kies <b>Stap voor stap</b>.'
+        : r.msg;
       if (s.invoer === 'tabel') {
         const vakjes = tabelVakjes();
         vakjes.forEach((v, i) => v.classList.toggle('fout', (r.fout || []).includes(i)));
@@ -259,8 +278,28 @@
     el.tabel.addEventListener('input', e => e.target.classList.remove('fout'));
   }
   el.geen.addEventListener('click', () => verwerk(true));
-  el.hint.addEventListener('click', () => toonUitleg('Hint', stappen[staat.stap].hint));
+  el.hint.addEventListener('click', () => toonUitleg('Hint', huidigeStap().hint));
+  // Volledige uitwerking van alle stappen vanaf de eindvraag.
+  const heleUitwerking = () => stappen.slice(staat.vanaf).map((s, i) =>
+    `<p><b>${LETTERS[staat.vanaf + i]})</b> ${s.vraag}<br>${s.uitwerking}</p>`).join('');
+  if (el.stapvoorstap) el.stapvoorstap.addEventListener('click', () => {
+    staat.stapsgewijs = true;
+    el.feedback.className = 'feedback';
+    el.feedback.innerHTML = '';
+    toonStap();
+  });
   el.toon.addEventListener('click', () => {
+    if (staat.direct) {
+      // Hele uitwerking; na een goed eindantwoord telt dat niet als fout.
+      toonUitleg('Uitwerking', heleUitwerking());
+      el.toon.hidden = true;
+      if (staat.wacht) return;
+      tel(false);
+      el.feedback.className = 'feedback';
+      stapAf(staat.eind);
+      el.toon.hidden = true;
+      return;
+    }
     const s = stappen[staat.stap];
     tel(false);
     el.feedback.className = 'feedback';
@@ -268,7 +307,7 @@
     stapAf(s);
   });
   el.volgende.addEventListener('click', () => {
-    if (staat.stap < stappen.length - 1) {
+    if (!staat.direct && staat.stap < stappen.length - 1) {
       staat.stap++;
       el.feedback.className = 'feedback';
       toonStap();
@@ -283,7 +322,7 @@
     if (staat.wacht) el.volgende.click(); else verwerk(el.invoer.value);
   });
   el.invoer.addEventListener('input', () => {
-    const s = stappen[staat.stap];
+    const s = huidigeStap();
     if (s.invoer === 'getal') {
       const g = Z.leesGetal(el.invoer.value);
       el.voorbeeld.innerHTML = g && /[eE×x*·^]|10[-+]/.test(el.invoer.value) ? Z.getal(g.v, Math.max(g.sig, 1)) + ' ' + (s.eenheid || '') : '';
@@ -318,6 +357,23 @@
     bewaar();
     toonScore();
   });
+
+  // Formules tussen \( … \) netjes opmaken met KaTeX (als die op de pagina is geladen).
+  function wiskunde(root) {
+    if (!window.renderMathInElement) return;
+    window.renderMathInElement(root, {
+      delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }],
+      throwOnError: false,
+    });
+  }
+  const kaart = el.vraag.closest('section') || document.body;
+  const kijker = new MutationObserver(() => {
+    kijker.disconnect();
+    wiskunde(kaart);
+    kijker.observe(kaart, { childList: true, subtree: true });
+  });
+  wiskunde(document.body);
+  kijker.observe(kaart, { childList: true, subtree: true });
 
   toonScore();
   nieuweVraag();
