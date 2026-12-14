@@ -25,6 +25,7 @@
   // ---- getallen tonen en lezen ----
   function getal(x, sig) {
     sig = sig || SIG;
+    x = x * (1 + 1e-12);   // 0,009375 afronden naar 0,00938 (niet 0,00937 door een afrondingsfoutje)
     // Kleine getallen als macht van 10: 7,5·10⁻⁶
     if (x !== 0 && Math.abs(x) < 0.001) {
       let e = Math.floor(Math.log10(Math.abs(x)));
@@ -173,7 +174,7 @@
   function tabelStap(o) {
     return {
       invoer: 'tabel', vraag: o.vraag, hint: o.hint, uitwerking: o.uitwerking, kort: o.kort,
-      tabel: { boven: o.boven || '', kolommen: o.kolommen, rijen: o.rijen, kolomKop: o.kolomKop || '' },
+      tabel: { boven: o.boven || '', kolommen: o.kolommen, rijen: o.rijen, kolomKop: o.kolomKop || '', klasse: o.klasse || '' },
       controleer(waarden) {
         let i = 0, msg = null, noot = null;
         const fout = [];
@@ -199,6 +200,7 @@
     const n = c.v * V.v / 1000;
     return tabelStap({
       vraag: `Hoeveel mol ${zout.naam} zit er in ${V.t} mL ${c.t} M oplossing? Vul de verhoudingstabel in.${extraVraag || ''}`,
+      klasse: 'verhouding',
       kolommen: [`mol ${fHTML(zout.formule)}`, 'mL oplossing'],
       rijen: [
         { label: '', cellen: [vast(c.t), vast('1000')] },

@@ -9,7 +9,7 @@
   const el = {
     kiezer: $('kiezer'), soort: $('soort'), intro: $('intro'), gedaan: $('gedaan'), vraag: $('vraag'),
     invoerblok: $('invoerblok'), invoer: $('invoer'), eenheid: $('eenheid'), hulp: $('hulp'),
-    voorbeeld: $('voorbeeld'), keuzes: $('keuzes'),
+    voorbeeld: $('voorbeeld'), keuzes: $('keuzes'), tabel: $('tabel'),
     controleer: $('controleer'), geen: $('geen'), hint: $('hint'), toon: $('toon'),
     volgende: $('volgende'), feedback: $('feedback'), uitleg: $('uitleg'), score: $('score'), reset: $('reset'),
   };
@@ -75,7 +75,7 @@
   let stappen = [];    // stappen van de opgave (1 bij een gewone vraag)
   let staat = {};
   const recent = [];
-  const LETTERS = 'abcdefgh';
+  const LETTERS = 'abcdefghijkl';
 
   function nieuweVraag() {
     let v;
@@ -111,12 +111,18 @@
     el.geen.hidden = !s.geenKnop;
 
     const keuze = s.invoer === 'keuze';
+    const tabel = s.invoer === 'tabel';
     el.vraag.hidden = false;
     el.keuzes.hidden = false;
-    el.invoerblok.hidden = keuze;
+    el.invoerblok.hidden = keuze || tabel;
     el.controleer.hidden = keuze;
     el.keuzes.innerHTML = '';
-    if (keuze) {
+    if (el.tabel) { el.tabel.hidden = !tabel; el.tabel.innerHTML = ''; }
+    if (tabel) {
+      bouwTabel(s.tabel);
+      const eerste = el.tabel.querySelector('input');
+      if (eerste) eerste.focus();
+    } else if (keuze) {
       s.keuzes.forEach((html, i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -135,6 +141,32 @@
       el.voorbeeld.innerHTML = '';
       el.invoer.focus();
     }
+  }
+
+  // Tabel met invulvakjes (verhoudingstabel, tabel onder een reactievergelijking).
+  function bouwTabel(t) {
+    const metLabels = t.rijen.some(r => r.label);
+    let html = t.boven || '';
+    html += `<table class="rekentabel ${t.klasse || ''}"><thead><tr>`;
+    if (metLabels) html += `<th class="rijlabel">${t.kolomKop || ''}</th>`;
+    html += t.kolommen.map(k => `<th>${k}</th>`).join('') + '</tr></thead><tbody>';
+    let i = 0;
+    for (const rij of t.rijen) {
+      html += '<tr>' + (metLabels ? `<td class="rijlabel">${rij.label || ''}</td>` : '');
+      for (const cel of rij.cellen) {
+        if (!cel) html += '<td></td>';
+        else if (cel.chk) html += `<td><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-i="${i++}" aria-label="${cel.naam.replace(/<[^>]*>/g, '')}"></td>`;
+        else html += `<td>${cel.tekst}</td>`;
+      }
+      html += '</tr>';
+    }
+    el.tabel.innerHTML = html + '</tbody></table>';
+  }
+  const tabelVakjes = () => [...el.tabel.querySelectorAll('input')];
+  function controleerNu() {
+    const s = stappen[staat.stap];
+    if (s.invoer === 'tabel') verwerk(tabelVakjes().map(v => v.value));
+    else verwerk(el.invoer.value);
   }
 
   function tel(goed) {
@@ -157,7 +189,9 @@
       el.vraag.hidden = true;
       el.invoerblok.hidden = true;
       el.keuzes.hidden = true;
+      if (el.tabel) el.tabel.hidden = true;
     }
+    if (el.tabel) tabelVakjes().forEach(v => { v.disabled = true; });
     const laatste = staat.stap === stappen.length - 1;
     if (laatste) tel(true);
     staat.wacht = true;
@@ -188,7 +222,12 @@
       tel(false);
       el.feedback.className = 'feedback fout';
       el.feedback.innerHTML = r.msg;
-      if (s.invoer !== 'keuze') el.invoer.focus();
+      if (s.invoer === 'tabel') {
+        const vakjes = tabelVakjes();
+        vakjes.forEach((v, i) => v.classList.toggle('fout', (r.fout || []).includes(i)));
+        const eerste = vakjes[(r.fout || [0])[0]];
+        if (eerste) { eerste.focus(); eerste.select(); }
+      } else if (s.invoer !== 'keuze') el.invoer.focus();
     }
   }
 
@@ -205,7 +244,20 @@
     el.uitleg.innerHTML = `<div class="kop">${kop}</div>${html}`;
   }
 
-  el.controleer.addEventListener('click', () => verwerk(el.invoer.value));
+  el.controleer.addEventListener('click', controleerNu);
+  if (el.tabel) {
+    // Enter: naar het volgende lege vakje, of controleren als alles is ingevuld.
+    el.tabel.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || !e.target.matches('input')) return;
+      e.preventDefault();
+      if (staat.wacht) { el.volgende.click(); return; }
+      const vakjes = tabelVakjes();
+      const i = vakjes.indexOf(e.target);
+      const leeg = vakjes.slice(i + 1).concat(vakjes.slice(0, i + 1)).find(v => !v.value.trim());
+      if (leeg) leeg.focus(); else controleerNu();
+    });
+    el.tabel.addEventListener('input', e => e.target.classList.remove('fout'));
+  }
   el.geen.addEventListener('click', () => verwerk(true));
   el.hint.addEventListener('click', () => toonUitleg('Hint', stappen[staat.stap].hint));
   el.toon.addEventListener('click', () => {

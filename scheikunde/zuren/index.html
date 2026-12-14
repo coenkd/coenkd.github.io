@@ -22,47 +22,57 @@
   <main>
     <a class="terug" href="../index.html">← Scheikunde</a>
     <h1>Rekenen met zuren en basen</h1>
-    <p class="intro">vwo 5 · Elke opgave begint met de vraag: welke <b>smaak</b> is dit? Herken je de smaak, dan weet je de strategie. Houd Binas tabel 49 bij de hand (K<sub>z</sub> en K<sub>b</sub>). K<sub>w</sub> = 1,0·10<sup>−14</sup> (25 °C).</p>
+    <p class="intro">vwo 5 · Elke opgave begint met de vraag: welk type is dit? Herken je het type, dan weet je de strategie. Bij zwakke zuren en basen zijn er <b>drie smaken</b>. Houd Binas tabel 49 bij de hand (K<sub>z</sub> en K<sub>b</sub>). K<sub>w</sub> = 1,0·10<sup>−14</sup> (25 °C).</p>
 
     <details class="kaart-uitleg" open>
-      <summary>Strategiekaart: de vier smaken</summary>
+      <summary>Strategiekaart</summary>
       <div class="smaken">
         <div class="smaak">
-          <h3><span class="nr">1</span> Sterk zuur of sterke base</h3>
+          <h3>Sterk zuur of sterke base</h3>
           <p class="herken">Herken: zoutzuur, salpeterzuur, natronloog, kaliloog, Ba(OH)<sub>2</sub>, Ca(OH)<sub>2</sub>. Geen K nodig.</p>
           <ol>
             <li>Volledig geïoniseerd: [H<sub>3</sub>O<sup>+</sup>] = c, of [OH<sup>−</sup>] = c × aantal OH<sup>−</sup>.</li>
-            <li>pH = −log[H<sub>3</sub>O<sup>+</sup>], of eerst pOH en dan pH = 14,00 − pOH.</li>
-            <li>Terug: [H<sub>3</sub>O<sup>+</sup>] = 10<sup>−pH</sup>. Verdunnen: concentratie gedeeld door de verdunningsfactor.</li>
+            <li>pH = −log[H<sub>3</sub>O<sup>+</sup>], of eerst pOH en dan pH = 14,00 − pOH. Terug: [H<sub>3</sub>O<sup>+</sup>] = 10<sup>−pH</sup>.</li>
+            <li>Verdunnen: de concentratie gedeeld door de verdunningsfactor.</li>
+            <li>(Gedeeltelijk) neutraliseren: mmol H<sub>3</sub>O<sup>+</sup> en mmol OH<sup>−</sup> uitrekenen, aftrekken (1 : 1), wat overblijft delen door het totale volume.</li>
           </ol>
         </div>
         <div class="smaak">
-          <h3><span class="nr">2</span> Alleen zwak zuur of zwakke base</h3>
-          <p class="herken">Herken: één zwak deeltje, bijvoorbeeld azijnzuur, ammoniak, of een zout als natriumacetaat of ammoniumchloride.</p>
+          <h3><span class="nr">Zwak 1</span> pH berekenen</h3>
+          <p class="herken">Herken: de concentratie van een zwak zuur of zwakke base is gegeven (ook een zout als natriumacetaat of ammoniumchloride); de pH wordt gevraagd.</p>
           <ol>
             <li>Reactie met water (⇌) en een BOE-schema.</li>
             <li>K<sub>z</sub> of K<sub>b</sub> uit Binas 49, of K<sub>b</sub> = K<sub>w</sub> / K<sub>z</sub>.</li>
-            <li>K = x² / (c − x). Is c ≥ 0,10 M, dan verwaarloos je x naast c: K = x² / c, dus x = √(K · c).</li>
-            <li>x = [H<sub>3</sub>O<sup>+</sup>] of [OH<sup>−</sup>], dan de pH. Terug: c<sub>0</sub> = x² / K.</li>
+            <li>K = x² / (c − x). Is c ≥ 0,10 M, dan verwaarloos je x naast c: x = √(K · c).</li>
+            <li>x = [H<sub>3</sub>O<sup>+</sup>] of [OH<sup>−</sup>], dan de pH.</li>
           </ol>
         </div>
         <div class="smaak">
-          <h3><span class="nr">3</span> Zwak zuur én geconjugeerde base</h3>
-          <p class="herken">Herken: HA én A<sup>−</sup> zitten er allebei in (buffer), of gevraagd wordt een verhouding of percentage.</p>
+          <h3><span class="nr">Zwak 2</span> Beginhoeveelheid bij gegeven pH</h3>
+          <p class="herken">Herken: de pH is gegeven; gevraagd wordt hoeveel zwak zuur of zwakke base er is opgelost (concentratie of gram).</p>
           <ol>
-            <li>[H<sub>3</sub>O<sup>+</sup>] = K<sub>z</sub> · [HA] / [A<sup>−</sup>]. Geen BOE-schema nodig.</li>
-            <li>Of andersom: [A<sup>−</sup>] / [HA] = K<sub>z</sub> / [H<sub>3</sub>O<sup>+</sup>].</li>
-            <li>Percentage A<sup>−</sup> = [A<sup>−</sup>] / ([HA] + [A<sup>−</sup>]) × 100%.</li>
+            <li>Uit de pH: x = [H<sub>3</sub>O<sup>+</sup>] (of via de pOH [OH<sup>−</sup>]).</li>
+            <li>BOE-schema: x verwaarlozen naast c<sub>0</sub>, dus K = x² / c<sub>0</sub> en c<sub>0</sub> = x² / K.</li>
+            <li>Eventueel verder: n = c<sub>0</sub> × V, m = n × M.</li>
           </ol>
         </div>
         <div class="smaak">
-          <h3><span class="nr">4</span> Eerst een reactie</h3>
-          <p class="herken">Herken: je voegt een zuur en een base bij elkaar, bij mengen of bij een titratie.</p>
+          <h3><span class="nr">Zwak 3</span> Verhouding of % geïoniseerd</h3>
+          <p class="herken">Herken: de pH is gegeven; gevraagd wordt de verhouding zuur / geconjugeerde base of welk percentage geïoniseerd is.</p>
           <ol>
-            <li>Reken alles om naar mmol (mL × M = mmol).</li>
-            <li>Laat de aflopende reactie verlopen: wat is op, wat blijft over?</li>
-            <li>Wat over is, bepaalt de nieuwe smaak: 1, 2 of 3. Deel door het totale volume.</li>
-            <li>Titratie: bij het equivalentiepunt is n(zuur) = n(base) (let op de verhouding).</li>
+            <li>[H<sub>3</sub>O<sup>+</sup>] = 10<sup>−pH</sup>; K<sub>z</sub> opzoeken in Binas 49.</li>
+            <li>[A<sup>−</sup>] / [HA] = K<sub>z</sub> / [H<sub>3</sub>O<sup>+</sup>].</li>
+            <li>% geïoniseerd = [A<sup>−</sup>] / ([HA] + [A<sup>−</sup>]) × 100%.</li>
+          </ol>
+        </div>
+        <div class="smaak">
+          <h3>Titratie</h3>
+          <p class="herken">Herken: buret, equivalentiepunt, toegevoegd volume.</p>
+          <ol>
+            <li>mmol titrant = mL × M.</li>
+            <li>Reactievergelijking: verhouding zuur : base (vaak 1 : 1).</li>
+            <li>mmol in de portie, delen door het volume van de portie. Let op een eventuele verdunning.</li>
+            <li>pH bij het equivalentiepunt: alleen het ontstane zwakke deeltje is over, dan verder als zwak 1.</li>
           </ol>
         </div>
       </div>

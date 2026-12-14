@@ -61,23 +61,25 @@
   // ---------------------------------------------------------------------------
 
   const SMAKEN = [
-    { id: 'sterk', naam: 'Sterk zuur of sterke base' },
-    { id: 'zwak', naam: 'Alleen een zwak zuur of alleen een zwakke base' },
-    { id: 'buffer', naam: 'Zwak zuur én geconjugeerde base (buffer, verhouding)' },
-    { id: 'reactie', naam: 'Eerst een reactie (mengen of titreren)' },
+    { id: 'sterk', naam: 'Sterk zuur of sterke base (ook verdunnen of neutraliseren)' },
+    { id: 'zwakph', naam: 'Zwak 1: pH berekenen van een zwak zuur of zwakke base' },
+    { id: 'zwakc0', naam: 'Zwak 2: beginhoeveelheid zwak zuur of zwakke base bij gegeven pH' },
+    { id: 'zwakverh', naam: 'Zwak 3: verhouding zuur / geconjugeerde base (of % geïoniseerd) bij gegeven pH' },
+    { id: 'titratie', naam: 'Titratie' },
   ];
   const SMAAK_FOUT = {
     sterk: 'Is het zuur of de base hier echt sterk? Zwakke zuren en basen hebben een K<sub>z</sub> of K<sub>b</sub> (Binas tabel 49).',
-    zwak: 'Zit er maar één zwak deeltje in? Kijk of het geconjugeerde deeltje er ook al in zit, of dat er eerst een zuur en een base reageren.',
-    buffer: 'Bij deze smaak zitten een zwak zuur én zijn geconjugeerde base er allebei al in (of je rekent aan hun verhouding).',
-    reactie: 'Worden hier een zuur en een base bij elkaar gevoegd? Zo niet, dan is er geen reactie vooraf.',
+    zwakph: 'Bij deze smaak ken je de concentratie van het zwakke zuur of de zwakke base en wordt de pH gevraagd. Wat is hier gegeven en wat wordt gevraagd?',
+    zwakc0: 'Bij deze smaak is de pH gegeven en wordt gevraagd hoeveel zwak zuur of zwakke base er is opgelost. Wat wordt hier gevraagd?',
+    zwakverh: 'Bij deze smaak is de pH gegeven en wordt gevraagd naar de verhouding tussen zuur en geconjugeerde base, of het percentage geïoniseerd. Wordt dat hier gevraagd?',
+    titratie: 'Is hier getitreerd (buret, equivalentiepunt)? Zo niet, dan is het geen titratie-opgave.',
   };
   function smaakStap(id, waarom) {
     const idx = SMAKEN.findIndex(s => s.id === id);
     return {
-      invoer: 'keuze', vraag: 'Welke smaak heeft deze opgave?', keuzes: SMAKEN.map(s => s.naam),
+      invoer: 'keuze', vraag: 'Welk type opgave is dit?', keuzes: SMAKEN.map(s => s.naam),
       kort: SMAKEN[idx].naam,
-      hint: 'Welke deeltjes zitten er in de oplossing? Is het zuur of de base sterk of zwak (Binas tabel 49)? Zit het geconjugeerde deeltje er ook in? Voeg je een zuur en een base bij elkaar?',
+      hint: 'Is er getitreerd? Is het zuur of de base sterk of zwak (Binas tabel 49)? Bij zwak: wat is gegeven en wat wordt gevraagd: de pH, de beginhoeveelheid of de verhouding?',
       uitwerking: `<b>${SMAKEN[idx].naam}.</b> ${waarom}`,
       controleer(i) {
         if (i === idx) return { ok: true, noot: waarom };
@@ -129,7 +131,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Smaak 1: sterk
+  // Sterk zuur of sterke base
   // ---------------------------------------------------------------------------
 
   function maakSterkPH() {
@@ -246,7 +248,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Smaak 2: alleen zwak
+  // Zwak 1 en 2: pH berekenen, beginhoeveelheid bij gegeven pH
   // ---------------------------------------------------------------------------
 
   function maakZwakPH() {
@@ -258,7 +260,7 @@
       return {
         soort: 'zwakph', intro: `Bereken de pH van een ${getal(c, 2)} M oplossing van ${z.naam}.${gegevenKz(z)}`,
         stappen: [
-          smaakStap('zwak', `${cap(z.naam)} is een zwak zuur: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>z</sub>.`),
+          smaakStap('zwakph', `${cap(z.naam)} is een zwak zuur: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>z</sub>.`),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
             hint: `${z.ha} + H<sub>2</sub>O ⇌ ${H3O} + ${z.a}. Stel een BOE-schema op. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: K = x² / c, dus x = √(K · c).`,
             uitwerking: `${boe([z.ha, H3O, z.a], getal(c, 2))}${kzTekst(z)}<br>c ≥ 0,10 M, dus x verwaarlozen naast c: x² / ${getal(c, 2)} = ${sci(z.Kz, 2)}<br>x = √(${sci(z.Kz, 2)} × ${getal(c, 2)}) = <b>${sci(x)} M</b>`,
@@ -276,7 +278,7 @@
       return {
         soort: 'zwakph', intro: `Bereken de pH van een ${getal(c, 2)} M oplossing van ammoniak.`,
         stappen: [
-          smaakStap('zwak', 'Ammoniak is een zwakke base: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>b</sub>.'),
+          smaakStap('zwakph', 'Ammoniak is een zwakke base: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>b</sub>.'),
           getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
             hint: `NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + ${OH}. BOE-schema met K<sub>b</sub> uit Binas tabel 49. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: K = x² / c, dus x = √(K · c).`,
             uitwerking: `${boe([b.b, b.bh, OH], getal(c, 2))}K<sub>b</sub>(NH<sub>3</sub>) = 1,8·10<sup>−5</sup> (Binas tabel 49)<br>c ≥ 0,10 M, dus x verwaarlozen: x = √(1,8·10<sup>−5</sup> × ${getal(c, 2)}) = <b>${sci(x)} M</b>`,
@@ -292,7 +294,7 @@
     const K = KW / 1.8e-5;
     let c, intro;
     const stof = acetaat ? 'natriumacetaat' : 'ammoniumchloride';
-    const stappen = [smaakStap('zwak', acetaat
+    const stappen = [smaakStap('zwakph', acetaat
       ? `In natriumacetaat zit de zwakke base ${AZIJN.a} (Na<sup>+</sup> doet niets). Alleen een zwakke base: evenwicht met K<sub>b</sub>.`
       : `In ammoniumchloride zit het zwakke zuur NH<sub>4</sub><sup>+</sup> (Cl<sup>−</sup> doet niets). Alleen een zwak zuur: evenwicht met K<sub>z</sub>.`)];
     if (Math.random() < 0.5) {
@@ -331,15 +333,36 @@
     return { soort: 'zwakph', intro, stappen };
   }
 
+  // Zwak 2, soms met de vraag hoeveel gram je moet oplossen (alleen bij stoffen uit Binas: azijnzuur, ammoniak).
   function maakZwakC0() {
+    const v = maakZwakC0Basis();
+    if (!v.stof || Math.random() < 0.5) return v;
+    const { stof, c0 } = v;
+    const V = kies([250, 500, 1000]);
+    const n = c0 * V / 1000, m = n * stof.M;
+    const Mt = String(stof.M).replace('.', ',');
+    const laatste = v.stappen[v.stappen.length - 1];
+    laatste.eind = false;
+    v.intro = v.intro.replace(/Bereken de beginconcentratie.*$/, `Je wilt ${V} mL van deze oplossing maken. Bereken hoeveel gram ${stof.naam} je daarvoor moet oplossen.`);
+    v.stappen.push(getalStap({ vraag: `Hoeveel mol ${stof.naam} heb je nodig voor ${V} mL?`, eenheid: 'mol', waarde: n, sig: 2,
+      hint: 'n = c<sub>0</sub> × V, met V in liter.', uitwerking: `n = ${sci(c0, 2)} × ${getal(V / 1000, 3)} = <b>${sci(n, 2)} mol</b>`,
+      fouten: [{ waarde: c0 * V, msg: 'Reken het volume om naar liter.' }] }));
+    v.stappen.push(getalStap({ vraag: `Hoeveel gram ${stof.naam} moet je oplossen?`, eenheid: 'g', waarde: m, sig: 2, eind: true,
+      hint: `m = n × M. M(${fHTML(stof.f)}) = ${Mt} g/mol.`, uitwerking: `m = ${sci(n, 2)} × ${Mt} = <b>${getal(m, 2)} g</b>`,
+      fouten: [{ waarde: c0 * stof.M, msg: `Dat is het aantal gram per liter. Je maakt ${V} mL.` }] }));
+    return v;
+  }
+
+  function maakZwakC0Basis() {
     if (Math.random() < 0.6) {
       const z = zwakZuur();
       const p = ph2(-lg(losBenaderd(z.Kz, kies([0.10, 0.15, 0.20, 0.25, 0.50])))).replace(',', '.') * 1;
       const x = Math.pow(10, -p), c0 = x * x / z.Kz;
       return {
+        stof: z === AZIJN ? { naam: 'azijnzuur', f: 'CH3COOH', M: AZIJN.M } : null, c0,
         soort: 'zwakc0', intro: `Een oplossing van ${z.naam} heeft pH = ${ph2(p)}.${gegevenKz(z)} Bereken de beginconcentratie ${z.naam === 'een zwak zuur HA' ? 'HA' : z.naam}.`,
         stappen: [
-          smaakStap('zwak', `Er zit alleen het zwakke zuur in: evenwicht met K<sub>z</sub>. Nu reken je terug van x = [${H3O}] naar de beginconcentratie.`),
+          smaakStap('zwakc0', `Er zit alleen het zwakke zuur in: evenwicht met K<sub>z</sub>. Nu reken je terug van x = [${H3O}] naar de beginconcentratie.`),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, sig: 2, hint: `[${H3O}] = 10<sup>−pH</sup>.`,
             uitwerking: `[${H3O}] = 10<sup>−${ph2(p)}</sup> = <b>${sci(x)} M</b> = x` }),
           getalStap({ vraag: 'Bereken de beginconcentratie c<sub>0</sub>.', eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
@@ -353,9 +376,10 @@
     const p = ph2(14 + lg(losBenaderd(b.Kb, kies([0.10, 0.15, 0.20, 0.25, 0.50])))).replace(',', '.') * 1;
     const poh = 14 - p, x = Math.pow(10, -poh), c0 = x * x / b.Kb;
     return {
+      stof: { naam: 'ammoniak', f: 'NH3', M: AMMONIAK.M }, c0,
       soort: 'zwakc0', intro: `Een ammoniakoplossing heeft pH = ${ph2(p)}. Bereken de beginconcentratie ammoniak.`,
       stappen: [
-        smaakStap('zwak', 'Er zit alleen de zwakke base ammoniak in: evenwicht met K<sub>b</sub>. Je rekent terug van [OH⁻] naar de beginconcentratie.'),
+        smaakStap('zwakc0', 'Er zit alleen de zwakke base ammoniak in: evenwicht met K<sub>b</sub>. Je rekent terug van [OH⁻] naar de beginconcentratie.'),
         phStap({ naam: 'pOH', waarde: poh, hint: 'pOH = 14,00 − pH.', uitwerking: `pOH = <b>${ph2(poh)}</b>` }),
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, sig: 2, hint: `[${OH}] = 10<sup>−pOH</sup>.`, uitwerking: `[${OH}] = <b>${sci(x)} M</b> = x` }),
         getalStap({ vraag: 'Bereken de beginconcentratie ammoniak.', eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
@@ -367,61 +391,8 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Smaak 3: buffer / verhouding
+  // Zwak 3: verhouding zuur / geconjugeerde base bij gegeven pH
   // ---------------------------------------------------------------------------
-
-  function maakBufferPH() {
-    const v = kies(['zuur', 'zuur', 'ammonia', 'verhouding']);
-    if (v === 'ammonia') {
-      let cB, cBH;
-      do { cB = kies([0.010, 0.020, 0.030, 0.050, 0.10]); cBH = kies([0.010, 0.020, 0.030, 0.050, 0.10]); } while (cB === cBH);
-      const oh = 1.8e-5 * cB / cBH, ph = 14 + lg(oh);
-      return {
-        soort: 'bufferph', intro: `Een oplossing bevat ${getal(cBH, 2)} M ammoniumionen en ${getal(cB, 2)} M ammoniak. Bereken de pH.`,
-        stappen: [
-          smaakStap('buffer', 'De zwakke base NH<sub>3</sub> én het geconjugeerde zuur NH<sub>4</sub><sup>+</sup> zitten er allebei in: een buffer. Gebruik K<sub>b</sub> met de verhouding.'),
-          getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: oh, sig: 2,
-            hint: `K<sub>b</sub> = [NH<sub>4</sub><sup>+</sup>][${OH}] / [NH<sub>3</sub>], dus [${OH}] = K<sub>b</sub> · [NH<sub>3</sub>] / [NH<sub>4</sub><sup>+</sup>].`,
-            uitwerking: `[${OH}] = 1,8·10<sup>−5</sup> × ${getal(cB, 2)} / ${getal(cBH, 2)} = <b>${sci(oh, 2)} M</b>`,
-            fouten: [{ waarde: 1.8e-5 * cBH / cB, msg: 'De verhouding is omgedraaid: [OH⁻] = K<sub>b</sub> · [NH<sub>3</sub>] / [NH<sub>4</sub><sup>+</sup>].' }] }),
-          phStap({ waarde: ph, dec: 2, eind: true, hint: 'pOH = −log[OH⁻], pH = 14,00 − pOH.', uitwerking: `pOH = ${ph2(-lg(oh))}, pH = <b>${ph2(ph)}</b>` }),
-        ],
-      };
-    }
-    const z = zwakZuur();
-    if (v === 'verhouding') {
-      const r = kies([0.20, 0.25, 0.50, 2.0, 3.0, 4.0, 5.0]);
-      const h = z.Kz / r;
-      return {
-        soort: 'bufferph', intro: `Een oplossing bevat ${z.naam} en ${z.zout}. De verhouding [${z.a}] / [${z.ha}] is ${getal(r, 2)}.${gegevenKz(z)} Bereken de pH.`,
-        stappen: [
-          smaakStap('buffer', 'Het zwakke zuur én zijn geconjugeerde base zitten er allebei in: [H₃O⁺] = K<sub>z</sub> · [HA] / [A⁻].'),
-          getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: h, sig: 2,
-            hint: `K<sub>z</sub> = [${H3O}][${z.a}] / [${z.ha}], dus [${H3O}] = K<sub>z</sub> · [${z.ha}] / [${z.a}]. Let op welke verhouding gegeven is.`,
-            uitwerking: `${kzTekst(z)}<br>[${H3O}] = ${sci(z.Kz, 2)} / ${getal(r, 2)} = <b>${sci(h, 2)} M</b>`,
-            fouten: [{ waarde: z.Kz * r, msg: `Gegeven is [${z.a}]/[${z.ha}]. In de formule staat [${z.ha}]/[${z.a}]: dat is 1 gedeeld door de gegeven verhouding.` }] }),
-          phStap({ waarde: -lg(h), dec: 2, eind: true, hint: `pH = −log[${H3O}].`, uitwerking: `pH = <b>${ph2(-lg(h))}</b>`,
-            fouten: [{ waarde: -lg(z.Kz * r), msg: 'De verhouding is omgedraaid.' }] }),
-        ],
-      };
-    }
-    let cHA, cA;
-    do { cHA = kies([0.010, 0.020, 0.030, 0.050, 0.10, 0.20]); cA = kies([0.010, 0.020, 0.030, 0.050, 0.10, 0.20]); } while (cHA === cA);
-    const h = z.Kz * cHA / cA;
-    return {
-      soort: 'bufferph', intro: `Een oplossing bevat ${getal(cHA, 2)} M ${z.naam === 'een zwak zuur HA' ? 'HA' : z.naam} en ${getal(cA, 2)} M ${z.zout}.${gegevenKz(z)} Bereken de pH.`,
-      stappen: [
-        smaakStap('buffer', `Het zwakke zuur én zijn geconjugeerde base (${z.a} uit ${z.zout}) zitten er allebei in: een buffer.`),
-        getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: h, sig: 2,
-          hint: `[${H3O}] = K<sub>z</sub> · [${z.ha}] / [${z.a}]. Een BOE-schema is hier niet nodig.`,
-          uitwerking: `${kzTekst(z)}<br>[${H3O}] = ${sci(z.Kz, 2)} × ${getal(cHA, 2)} / ${getal(cA, 2)} = <b>${sci(h, 2)} M</b>`,
-          fouten: [{ waarde: z.Kz * cA / cHA, msg: `De verhouding is omgedraaid: [${H3O}] = K<sub>z</sub> · [${z.ha}] / [${z.a}].` },
-            { waarde: z.Kz, msg: 'Vergeet de verhouding [HA]/[A⁻] niet.' }] }),
-        phStap({ waarde: -lg(h), dec: 2, eind: true, hint: `pH = −log[${H3O}].`, uitwerking: `pH = −log(${sci(h, 2)}) = <b>${ph2(-lg(h))}</b>`,
-          fouten: [{ waarde: -lg(z.Kz * cA / cHA), msg: 'De verhouding is omgedraaid.' }] }),
-      ],
-    };
-  }
 
   function maakVerhouding() {
     if (Math.random() < 0.7) {
@@ -431,7 +402,7 @@
       return {
         soort: 'verhouding', intro: `${cap(z.naam)} komt voor in een oplossing met pH = ${ph2(p)}.${gegevenKz(z)} Bereken welk percentage van het zuur als ${z.a} (de geïoniseerde vorm) voorkomt.`,
         stappen: [
-          smaakStap('buffer', `Het zuur ${z.ha} en de geconjugeerde base ${z.a} komen allebei voor. De pH ligt vast, dus de verhouding volgt uit K<sub>z</sub>.`),
+          smaakStap('zwakverh', `Het zuur ${z.ha} en de geconjugeerde base ${z.a} komen allebei voor. De pH ligt vast, dus de verhouding volgt uit K<sub>z</sub>.`),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: h, sig: 2, hint: `[${H3O}] = 10<sup>−pH</sup>.`, uitwerking: `[${H3O}] = <b>${sci(h, 2)} M</b>` }),
           getalStap({ vraag: `Bereken de verhouding [${z.a}] / [${z.ha}].`, eenheid: '', waarde: r, sig: 2,
             hint: `K<sub>z</sub> = [${H3O}][${z.a}] / [${z.ha}], dus [${z.a}]/[${z.ha}] = K<sub>z</sub> / [${H3O}].`,
@@ -454,7 +425,7 @@
     return {
       soort: 'verhouding', intro: `${cap(naam)} komt voor in een oplossing met pH = ${ph2(p)}.${binas ? '' : ` Gegeven: K<sub>b</sub> = ${sci(Kb, 2)}.`} Bereken welk percentage geprotoneerd is (als ${bhS}).`,
       stappen: [
-        smaakStap('buffer', `De base ${bS} en het geconjugeerde zuur ${bhS} komen allebei voor; de verhouding volgt uit K<sub>b</sub>.`),
+        smaakStap('zwakverh', `De base ${bS} en het geconjugeerde zuur ${bhS} komen allebei voor; de verhouding volgt uit K<sub>b</sub>.`),
         phStap({ naam: 'pOH', waarde: 14 - p, hint: 'pOH = 14,00 − pH.', uitwerking: `pOH = <b>${ph2(14 - p)}</b>` }),
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: oh, sig: 2, hint: `[${OH}] = 10<sup>−pOH</sup>.`, uitwerking: `[${OH}] = <b>${sci(oh, 2)} M</b>` }),
         getalStap({ vraag: `Bereken de verhouding [${bhS}] / [${bS}].`, eenheid: '', waarde: r, sig: 2,
@@ -470,7 +441,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Smaak 4: eerst een reactie
+  // Sterk: (gedeeltelijk) neutraliseren, en titraties
   // ---------------------------------------------------------------------------
 
   function maakMengen() {
@@ -487,7 +458,7 @@
     return {
       soort: 'mengen', intro: `Je voegt ${V1} mL ${kies(STERKE_ZUREN).naam} met pH = ${ph2(p1)} bij ${V2} mL ${kies(STERKE_BASEN.slice(0, 2)).naam} met pH = ${ph2(p2)}. Bereken de pH van het mengsel.`,
       stappen: [
-        smaakStap('reactie', `Je voegt een zuur en een base bij elkaar: eerst de aflopende reactie ${H3O} + ${OH} → 2 H<sub>2</sub>O in mmol. Wat over blijft is een sterk zuur of sterke base.`),
+        smaakStap('sterk', `Een sterk zuur en een sterke base neutraliseren elkaar (gedeeltelijk): eerst de aflopende reactie ${H3O} + ${OH} → 2 H<sub>2</sub>O in mmol. Wat overblijft is een sterk zuur of een sterke base.`),
         getalStap({ vraag: `Hoeveel mmol ${H3O} zit er in het zuur?`, eenheid: 'mmol', waarde: nH, sig: 2,
           hint: `[${H3O}] = 10<sup>−pH</sup>; n = V × [${H3O}]. mL × M = mmol.`,
           uitwerking: `[${H3O}] = 10<sup>−${ph2(p1)}</sup> = ${sci(Math.pow(10, -p1))} M; n = ${V1} × ${sci(Math.pow(10, -p1))} = <b>${sci(nH, 2)} mmol</b>` }),
@@ -513,62 +484,6 @@
     };
   }
 
-  function maakDeelneutralisatie() {
-    const v = kies(['acetaat', 'ammoniak', 'azijnzuur']);
-    let intro, nZwak, nSterk, zuurNa, baseNa, h, ph, zuurS, baseS, sterkS, zwakS, rekenBase = false, waarom;
-    for (let i = 0; i < 200; i++) {
-      if (v === 'acetaat') {
-        const nMol = kies([0.010, 0.015, 0.020, 0.025]), Vw = kies([100, 200, 250]);
-        const Vh = kies([10.0, 15.0, 20.0, 25.0, 50.0]), ch = kies([0.10, 0.20, 0.25, 0.50]);
-        nZwak = nMol * 1000; nSterk = Vh * ch;
-        intro = `Je lost ${getal(nMol, 2)} mol natriumacetaat op in ${Vw} mL water en voegt daar ${getal(Vh, 3)} mL ${getal(ch, 2)} M zoutzuur aan toe. Bereken de pH na mengen.`;
-        zwakS = AZIJN.a; sterkS = H3O; zuurS = AZIJN.ha; baseS = AZIJN.a;
-        waarom = `Je voegt een sterk zuur bij de zwakke base ${AZIJN.a}: eerst de aflopende reactie ${AZIJN.a} + ${H3O} → ${AZIJN.ha} + H<sub>2</sub>O. Daarna heb je een buffer.`;
-      } else if (v === 'ammoniak') {
-        const Va = kies([50, 100, 150, 200]), ca = kies([0.10, 0.20, 0.050]);
-        const Vh = kies([10.0, 20.0, 25.0, 50.0, 75.0]), ch = kies([0.10, 0.20, 0.050]);
-        nZwak = Va * ca; nSterk = Vh * ch;
-        intro = `Aan ${Va} mL ${getal(ca, 2)} M ammoniak wordt ${getal(Vh, 3)} mL ${getal(ch, 2)} M zoutzuur toegevoegd. Bereken de pH van de ontstane oplossing.`;
-        zwakS = 'NH<sub>3</sub>'; sterkS = H3O; zuurS = 'NH<sub>4</sub><sup>+</sup>'; baseS = 'NH<sub>3</sub>'; rekenBase = true;
-        waarom = `Je voegt een sterk zuur bij de zwakke base ammoniak: eerst de aflopende reactie NH<sub>3</sub> + ${H3O} → NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O. Daarna heb je een buffer.`;
-      } else {
-        const Va = kies([100, 200, 250, 500]), ca = kies([0.040, 0.050, 0.10, 0.20]);
-        const M = molMassa('NaOH');
-        nZwak = Va * ca;
-        const frac = kies([0.20, 0.25, 0.30, 0.40, 0.60, 0.75]);
-        const m = Number((nZwak * frac * M / 1000).toPrecision(2));
-        nSterk = m / M * 1000;
-        intro = `Aan ${Va} mL ${getal(ca, 2)} M azijnzuur wordt ${getal(m, 2)} g vast natriumhydroxide toegevoegd. Het volume verandert niet. Bereken de pH.`;
-        zwakS = AZIJN.ha; sterkS = OH; zuurS = AZIJN.ha; baseS = AZIJN.a;
-        waarom = `Je voegt een sterke base bij het zwakke zuur azijnzuur: eerst de aflopende reactie ${AZIJN.ha} + ${OH} → ${AZIJN.a} + H<sub>2</sub>O. Daarna heb je een buffer.`;
-      }
-      const q = nSterk / nZwak;
-      if (q > 0.12 && q < 0.88) break;
-    }
-    if (v === 'azijnzuur') { zuurNa = nZwak - nSterk; baseNa = nSterk; } else { zuurNa = nSterk; baseNa = nZwak - nSterk; }
-    if (rekenBase) { const oh = 1.8e-5 * baseNa / zuurNa; ph = 14 + lg(oh); h = oh; } else { h = 1.8e-5 * zuurNa / baseNa; ph = -lg(h); }
-    const molStap = (vraag, n, hint, uit, fouten) => getalStap({ vraag, eenheid: 'mmol', waarde: n, sig: 2, hint, uitwerking: uit, fouten });
-    const stappen = [
-      smaakStap('reactie', waarom),
-      molStap(`Hoeveel mmol ${zwakS} is er aan het begin?`, nZwak, v === 'acetaat' ? '1 mol = 1000 mmol.' : 'mL × M = mmol.', `<b>${sci(nZwak, 3)} mmol ${zwakS}</b>`),
-      molStap(`Hoeveel mmol ${sterkS} voeg je toe?`, nSterk, v === 'azijnzuur' ? 'n = m / M (M(NaOH) = 40,00 g/mol), en reken om naar mmol.' : 'mL × M = mmol.', `<b>${sci(nSterk, 3)} mmol ${sterkS}</b>`),
-      molStap(`Hoeveel mmol ${zuurS} is er na de reactie?`, zuurNa, 'De reactie verloopt 1 : 1 en is aflopend: het sterke deeltje is helemaal op.',
-        v === 'azijnzuur' ? `${sci(nZwak, 3)} − ${sci(nSterk, 3)} = <b>${sci(zuurNa, 3)} mmol</b>` : `Er ontstaat evenveel ${zuurS} als er ${H3O} was: <b>${sci(zuurNa, 3)} mmol</b>`),
-      molStap(`Hoeveel mmol ${baseS} is er na de reactie?`, baseNa, 'Wat er overblijft van het zwakke deeltje, of wat er ontstaat.',
-        v === 'azijnzuur' ? `Er ontstaat evenveel ${baseS} als er ${OH} was: <b>${sci(baseNa, 3)} mmol</b>` : `${sci(nZwak, 3)} − ${sci(nSterk, 3)} = <b>${sci(baseNa, 3)} mmol</b>`,
-        [{ waarde: nZwak, msg: 'Een deel heeft gereageerd met het sterke deeltje: trek dat eerst af.' }]),
-      phStap({ waarde: ph, dec: 2, eind: true,
-        hint: rekenBase
-          ? 'Nu een buffer: [OH⁻] = K<sub>b</sub> · [NH<sub>3</sub>]/[NH<sub>4</sub><sup>+</sup>]. Het volume valt weg, dus je mag de mmol gebruiken.'
-          : 'Nu een buffer: [H₃O⁺] = K<sub>z</sub> · [HA]/[A⁻]. Het volume valt weg, dus je mag de mmol gebruiken.',
-        uitwerking: rekenBase
-          ? `[${OH}] = 1,8·10<sup>−5</sup> × ${sci(baseNa, 3)} / ${sci(zuurNa, 3)} = ${sci(h)}; pOH = ${ph2(-lg(h))}; pH = <b>${ph2(ph)}</b>`
-          : `[${H3O}] = 1,8·10<sup>−5</sup> × ${sci(zuurNa, 3)} / ${sci(baseNa, 3)} = ${sci(h)}; pH = <b>${ph2(ph)}</b>`,
-        fouten: [{ waarde: rekenBase ? 14 + lg(1.8e-5 * zuurNa / baseNa) : -lg(1.8e-5 * baseNa / zuurNa), msg: 'De verhouding is omgedraaid.' }] }),
-    ];
-    return { soort: 'deelneutr', intro, stappen };
-  }
-
   function maakEquivalentie() {
     const v = kies(['acetaat', 'ammoniak', 'azijnzuur']);
     // Getallen zo dat de concentratie bij het equivalentiepunt minstens 0,10 M is (x mag dan verwaarloosd worden).
@@ -585,7 +500,7 @@
       azijnzuur: { stof: 'azijnzuur', titrant: 'natronloog', ontstaat: AZIJN.a, r: `${AZIJN.ha} + ${OH} → ${AZIJN.a} + H<sub>2</sub>O` },
     }[v];
     const stappen = [
-      smaakStap('reactie', `Bij een titratie reageert ${info.stof} aflopend: ${info.r}. Bij het equivalentiepunt is alles omgezet en blijft alleen ${info.ontstaat} over: daarna een zwak-opgave.`),
+      smaakStap('titratie', `Bij een titratie reageert ${info.stof} aflopend: ${info.r}. Bij het equivalentiepunt is alles omgezet en blijft alleen ${info.ontstaat} over. Daarna reken je de pH uit zoals bij zwak 1.`),
       getalStap({ vraag: `Hoeveel mmol ${info.ontstaat} is er bij het equivalentiepunt ontstaan?`, eenheid: 'mmol', waarde: n, sig: 3,
         hint: `mL × M = mmol ${info.titrant}. De reactie verloopt 1 : 1.`, uitwerking: `${getal(Ve, 4)} × ${getal(ct, 3)} = <b>${getal(n, 3)} mmol ${info.ontstaat}</b>` }),
       getalStap({ vraag: `Bereken de concentratie ${info.ontstaat} bij het equivalentiepunt.`, eenheid: 'M', waarde: c, sig: 3,
@@ -632,7 +547,7 @@
       intro = `${getal(Vp, 4)} mL van een oplossing met alleen ${info.stof} wordt getitreerd met ${getal(ct, 3)} M ${info.titrant}. Bij het equivalentiepunt is ${getal(Vt, 4)} mL toegevoegd. Bereken de concentratie ${info.stof} in g/L.`;
     }
     const stappen = [
-      smaakStap('reactie', `Bij een titratie reageren het zuur en de base aflopend in een vaste verhouding (hier 1 : 1). Je rekent in mmol vanuit de buret.`),
+      smaakStap('titratie', `Bij een titratie reageren het zuur en de base aflopend in een vaste verhouding (hier 1 : 1). Je rekent in mmol vanuit de buret.`),
       getalStap({ vraag: `Hoeveel mmol ${info.t} is er toegevoegd?`, eenheid: 'mmol', waarde: nT, sig: 3, hint: 'mL × M = mmol.',
         uitwerking: `${getal(Vt, 4)} × ${getal(ct, 3)} = <b>${getal(nT, 3)} mmol</b>` }),
       getalStap({ vraag: `Bereken de concentratie ${info.s} in de getitreerde ${getal(Vp, 4)} mL.`, eenheid: 'M', waarde: cPortie, sig: 3,
@@ -670,16 +585,14 @@
   const SOORTEN = {}, MAKERS = {};
   const lijst = [
     ['sterkph', maakSterkPH, 'pH van een sterk zuur of sterke base', 'pH berekenen', 'Sterk'],
-    ['phnaarc', maakPhNaarC, 'Van pH naar concentratie', 'Van pH naar c', 'Sterk'],
+    ['phnaarc', maakPhNaarC, 'Van pH naar concentratie (sterk)', 'Van pH naar c', 'Sterk'],
     ['verdunnen', maakVerdunnen, 'Verdunnen', 'Verdunnen', 'Sterk'],
-    ['zwakph', maakZwakPH, 'pH van een zwak zuur of zwakke base', 'pH berekenen', 'Zwak'],
-    ['zwakc0', maakZwakC0, 'Beginconcentratie uit de pH', 'Van pH naar c₀', 'Zwak'],
-    ['bufferph', maakBufferPH, 'pH van een buffer', 'pH berekenen', 'Buffer'],
-    ['verhouding', maakVerhouding, 'Verhouding en percentage', 'Verhouding / %', 'Buffer'],
-    ['mengen', maakMengen, 'Sterk zuur en sterke base mengen', 'Mengen sterk + sterk', 'Reactie eerst'],
-    ['deelneutr', maakDeelneutralisatie, 'Gedeeltelijk neutraliseren (wordt buffer)', 'Wordt een buffer', 'Reactie eerst'],
-    ['eqpunt', maakEquivalentie, 'pH bij het equivalentiepunt', 'Equivalentiepunt', 'Reactie eerst'],
-    ['titratie', maakTitratie, 'Titratie: concentratie bepalen', 'Titratie', 'Reactie eerst'],
+    ['mengen', maakMengen, '(Gedeeltelijk) neutraliseren', 'Neutraliseren', 'Sterk'],
+    ['zwakph', maakZwakPH, 'Zwak 1: pH van een zwak zuur of zwakke base', '1 · pH berekenen', 'Zwak'],
+    ['zwakc0', maakZwakC0, 'Zwak 2: beginhoeveelheid bij gegeven pH', '2 · Beginhoeveelheid', 'Zwak'],
+    ['verhouding', maakVerhouding, 'Zwak 3: verhouding of % geïoniseerd', '3 · Verhouding / %', 'Zwak'],
+    ['titratie', maakTitratie, 'Titratie: concentratie bepalen', 'Concentratie bepalen', 'Titratie'],
+    ['eqpunt', maakEquivalentie, 'Titratie: pH bij het equivalentiepunt', 'pH bij equivalentiepunt', 'Titratie'],
   ];
   for (const [k, maker, titel, kort, groep] of lijst) {
     MAKERS[k] = maker;
