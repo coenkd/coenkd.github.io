@@ -141,8 +141,8 @@
       }),
       getalStap({
         vraag: 'Bereken de molariteit van de oplossing.', eenheid: 'M', waarde: mv,
-        hint: 'M<sub>v</sub> = n / V<sub>opl</sub>, met het volume in liter.',
-        uitwerking: `M<sub>v</sub> = ${getal(n)} mol / ${getal(V.v / 1000)} L = <b>${getal(mv)} M</b>`,
+        hint: 'c = n / V, met V het volume van de oplossing in liter.',
+        uitwerking: `c = n / V = ${getal(n)} mol / ${getal(V.v / 1000)} L = <b>${getal(mv)} M</b>`,
         fouten: [
           { waarde: n / V.v, msg: 'Reken het volume eerst om van mL naar L.' },
           { waarde: n * V.v / 1000, msg: 'Molariteit is n gedeeld door het volume, niet keer het volume.' },
@@ -208,8 +208,8 @@
           { waarde: c.v * V.v, msg: 'Deel nog door 1000: de molariteit geldt per 1000 mL.' },
           { waarde: c.v / V.v, msg: 'Kijk naar de tabel: ? = ' + c.t + ' × ' + V.t + ' / 1000.' }] }), vast(V.t)] },
       ],
-      hint: `${c.t} M betekent ${c.t} mol ${fHTML(zout.formule)} per 1000 mL oplossing. Hoeveel mol is dat in ${V.t} mL?`,
-      uitwerking: `${c.t} mol ↔ 1000 mL<br>? mol ↔ ${V.t} mL<br>? = ${c.t} × ${V.t} / 1000 = <b>${getal(n)} mol ${fHTML(zout.formule)}</b>`,
+      hint: `${c.t} M betekent ${c.t} mol ${fHTML(zout.formule)} per 1000 mL oplossing. Hoeveel mol is dat in ${V.t} mL? Je mag ook c = n / V gebruiken: n = c × V (V in liter).`,
+      uitwerking: `${c.t} mol ↔ 1000 mL<br>? mol ↔ ${V.t} mL<br>? = ${c.t} × ${V.t} / 1000 = <b>${getal(n)} mol ${fHTML(zout.formule)}</b><br>Of met c = n / V: n = c × V = ${c.t} × ${getal(V.v / 1000)} L = ${getal(n)} mol`,
       kort: `${getal(n)} mol ${fHTML(zout.formule)}`,
     });
   }
@@ -458,7 +458,7 @@
         vraag: `De oplossing is gemaakt van ${z1.naam}. Bereken de molariteit van deze ${z1.naam}-oplossing.`,
         eenheid: 'M', waarde: cX / kX1, eind: true,
         hint: `Schrijf de oplosvergelijking van ${z1.naam} op. Hoeveel ${ionHTML(X)} geeft één ${fHTML(z1.formule)}?`,
-        uitwerking: `${meer(kX1, X, z1)} M<sub>v</sub> = ${getal(cX)} / ${kX1} = <b>${getal(cX / kX1)} M</b>`,
+        uitwerking: `${meer(kX1, X, z1)} c = ${getal(cX)} / ${kX1} = <b>${getal(cX / kX1)} M</b>`,
         fouten: [
           { waarde: cX, msg: `Dit is [${ionHTML(X)}]. ${meer(kX1, X, z1)}` },
           { waarde: cX * kX1, msg: `Andersom: ${meer(kX1, X, z1)} Het zout is dus minder geconcentreerd dan het ion.` },

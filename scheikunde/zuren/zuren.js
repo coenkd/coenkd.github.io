@@ -163,8 +163,8 @@
       intro = `Je lost ${getal(massa, 2)} g ${b.stof} (${fHTML(b.f)}) op in water en vult aan tot ${V} mL oplossing.`;
       stappen.push(getalStap({
         vraag: `Bereken de molariteit van de ${b.stof}-oplossing.`, eenheid: 'M', waarde: c, sig: 2,
-        hint: 'n = m / M, daarna M<sub>v</sub> = n / V (V in liter).',
-        uitwerking: `M(${fHTML(b.f)}) = ${M.toFixed(2).replace('.', ',')} g/mol; n = ${getal(massa, 2)} / ${M.toFixed(2).replace('.', ',')} = ${sci(massa / M)} mol<br>M<sub>v</sub> = ${sci(massa / M)} / ${getal(V / 1000, 3)} = <b>${sci(c, 2)} M</b>`,
+        hint: 'n = m / M, daarna c = n / V (V in liter).',
+        uitwerking: `M(${fHTML(b.f)}) = ${M.toFixed(2).replace('.', ',')} g/mol; n = ${getal(massa, 2)} / ${M.toFixed(2).replace('.', ',')} = ${sci(massa / M)} mol<br>c = n / V = ${sci(massa / M)} / ${getal(V / 1000, 3)} = <b>${sci(c, 2)} M</b>`,
         fouten: [{ waarde: massa / M, msg: 'Dit is het aantal mol. Deel nog door het volume in liter.' }],
       }));
     }
@@ -460,7 +460,7 @@
       stappen: [
         smaakStap('sterk', `Een sterk zuur en een sterke base neutraliseren elkaar (gedeeltelijk): eerst de aflopende reactie ${H3O} + ${OH} → 2 H<sub>2</sub>O in mmol. Wat overblijft is een sterk zuur of een sterke base.`),
         getalStap({ vraag: `Hoeveel mmol ${H3O} zit er in het zuur?`, eenheid: 'mmol', waarde: nH, sig: 2,
-          hint: `[${H3O}] = 10<sup>−pH</sup>; n = V × [${H3O}]. mL × M = mmol.`,
+          hint: `[${H3O}] = 10<sup>−pH</sup>; n = c × V (mL × M = mmol).`,
           uitwerking: `[${H3O}] = 10<sup>−${ph2(p1)}</sup> = ${sci(Math.pow(10, -p1))} M; n = ${V1} × ${sci(Math.pow(10, -p1))} = <b>${sci(nH, 2)} mmol</b>` }),
         getalStap({ vraag: `Hoeveel mmol ${OH} zit er in de base?`, eenheid: 'mmol', waarde: nOH, sig: 2,
           hint: `Eerst de pOH = 14,00 − pH, dan [${OH}] = 10<sup>−pOH</sup>.`,
@@ -472,7 +472,7 @@
           `${sci(nH, 2)} mmol ${H3O} tegen ${sci(nOH, 2)} mmol ${OH}: <b>${zuurOver ? H3O : OH} in overmaat</b>.`,
           'Vergelijk de aantallen mmol: ze reageren 1 : 1, dus wat is er meer?'),
         getalStap({ vraag: `Bereken de concentratie ${zuurOver ? H3O : OH} na de reactie.`, eenheid: 'M', waarde: c, sig: 2,
-          hint: 'Trek de aantallen mmol van elkaar af en deel door het totale volume (mmol / mL = M).',
+          hint: 'Trek de aantallen mmol van elkaar af. Dan c = n / V met het totale volume (mmol / mL = M).',
           uitwerking: `${sci(Math.max(nH, nOH), 2)} − ${sci(Math.min(nH, nOH), 2)} = ${sci(over, 2)} mmol in ${Vt} mL → <b>${sci(c, 2)} M</b>`,
           fouten: [
             { waarde: over / (zuurOver ? V1 : V2), msg: `Deel door het totale volume: ${V1} + ${V2} = ${Vt} mL.` },
@@ -502,9 +502,9 @@
     const stappen = [
       smaakStap('titratie', `Bij een titratie reageert ${info.stof} aflopend: ${info.r}. Bij het equivalentiepunt is alles omgezet en blijft alleen ${info.ontstaat} over. Daarna reken je de pH uit zoals bij zwak 1.`),
       getalStap({ vraag: `Hoeveel mmol ${info.ontstaat} is er bij het equivalentiepunt ontstaan?`, eenheid: 'mmol', waarde: n, sig: 3,
-        hint: `mL × M = mmol ${info.titrant}. De reactie verloopt 1 : 1.`, uitwerking: `${getal(Ve, 4)} × ${getal(ct, 3)} = <b>${getal(n, 3)} mmol ${info.ontstaat}</b>` }),
+        hint: `n = c × V: mL × M = mmol ${info.titrant}. De reactie verloopt 1 : 1.`, uitwerking: `${getal(Ve, 4)} × ${getal(ct, 3)} = <b>${getal(n, 3)} mmol ${info.ontstaat}</b>` }),
       getalStap({ vraag: `Bereken de concentratie ${info.ontstaat} bij het equivalentiepunt.`, eenheid: 'M', waarde: c, sig: 3,
-        hint: 'Deel door het totale volume: monster + toegevoegde titrant.',
+        hint: 'c = n / V, met V het totale volume: monster + toegevoegde titrant.',
         uitwerking: `${getal(n, 3)} mmol / (${getal(Vm, 4)} + ${getal(Ve, 4)}) mL = <b>${sci(c, 3)} M</b>`,
         fouten: [{ waarde: n / Vm, msg: `Na de titratie is het volume groter: ${getal(Vm, 4)} + ${getal(Ve, 4)} mL.` }] }),
     ];
@@ -548,10 +548,10 @@
     }
     const stappen = [
       smaakStap('titratie', `Bij een titratie reageren het zuur en de base aflopend in een vaste verhouding (hier 1 : 1). Je rekent in mmol vanuit de buret.`),
-      getalStap({ vraag: `Hoeveel mmol ${info.t} is er toegevoegd?`, eenheid: 'mmol', waarde: nT, sig: 3, hint: 'mL × M = mmol.',
+      getalStap({ vraag: `Hoeveel mmol ${info.t} is er toegevoegd?`, eenheid: 'mmol', waarde: nT, sig: 3, hint: 'c = n / V, dus n = c × V (mL × M = mmol).',
         uitwerking: `${getal(Vt, 4)} × ${getal(ct, 3)} = <b>${getal(nT, 3)} mmol</b>` }),
       getalStap({ vraag: `Bereken de concentratie ${info.s} in de getitreerde ${getal(Vp, 4)} mL.`, eenheid: 'M', waarde: cPortie, sig: 3,
-        hint: `De reactie verloopt 1 : 1, dus n(${info.s}) = n(${info.t}). Deel door het volume van de portie (mmol / mL = M).`,
+        hint: `De reactie verloopt 1 : 1, dus n(${info.s}) = n(${info.t}). Dan c = n / V met het volume van de portie (mmol / mL = M).`,
         uitwerking: `${getal(nT, 3)} mmol / ${getal(Vp, 4)} mL = <b>${getal(cPortie, 3)} M</b>`,
         fouten: [{ waarde: nT / (Vp + Vt), msg: 'Gebruik het volume van de portie die je titreert, niet het volume na de titratie.' }] }),
     ];
