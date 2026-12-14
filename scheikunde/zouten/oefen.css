@@ -101,5 +101,11 @@ details li { margin: .2rem 0; }
 .direct-uitleg { font-size: .9rem; color: var(--muted); margin-top: .35rem; }
 .uitleg p { margin: .4rem 0 .7rem; }
 
-/* LaTeX-formules (KaTeX) even groot als de tekst; KaTeX maakt ze standaard 21% groter. */
-.katex { font-size: 1.02em; }
+/* LaTeX-formules (KaTeX) in dezelfde letter en grootte als de gewone tekst, niet in KaTeX' eigen schreefletter.
+   Haakjes, wortels en breukstrepen blijven van KaTeX zelf. */
+body .katex { font-family: inherit; font-size: 1em; }
+body .katex .mathnormal, body .katex .mathit, body .katex .mathrm, body .katex .textrm, body .katex .mainrm,
+body .katex .mord, body .katex .mbin, body .katex .mrel, body .katex .mopen, body .katex .mclose,
+body .katex .mpunct, body .katex .mop, body .katex .minner { font-family: inherit; }
+body .katex .mathnormal, body .katex .mathit { font-style: italic; }
+body .katex .mathrm { font-style: normal; }
