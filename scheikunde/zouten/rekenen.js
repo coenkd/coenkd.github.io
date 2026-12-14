@@ -179,10 +179,30 @@
 
   // Een stap waarin de leerling cellen van een tabel invult.
   // rijen: [{ label, cellen: [{ tekst } | { chk, naam } | null] }]; chk is een getalStap.
+  // De tabel van een tabelstap, helemaal ingevuld (voor de uitwerking). Ingevulde antwoorden vet.
+  function ingevuldeTabel(t) {
+    const metLabels = t.rijen.some(r => r.label);
+    let html = (t.boven || '') + `<table class="rekentabel ${t.klasse || ''}"><thead><tr>`;
+    if (metLabels) html += `<th class="rijlabel">${t.kolomKop || ''}</th>`;
+    html += t.kolommen.map(k => `<th>${k}</th>`).join('') + '</tr></thead><tbody>';
+    for (const rij of t.rijen) {
+      html += '<tr>' + (metLabels ? `<td class="rijlabel">${rij.label || ''}</td>` : '');
+      for (const cel of rij.cellen) html += `<td>${!cel ? '' : cel.chk ? `<b>${cel.toon}</b>` : cel.tekst}</td>`;
+      html += '</tr>';
+    }
+    return html + '</tbody></table>';
+  }
+  // Kleine verhoudingstabel voor in een uitwerking: [[a, b], [c, d]] onder twee kolomkoppen.
+  function verhTabel(kop1, kop2, rijen) {
+    return ingevuldeTabel({ klasse: 'verhouding', kolommen: [kop1, kop2],
+      rijen: rijen.map(r => ({ label: '', cellen: r.map(x => ({ tekst: x })) })) });
+  }
+
   function tabelStap(o) {
+    const tabel = { boven: o.boven || '', kolommen: o.kolommen, rijen: o.rijen, kolomKop: o.kolomKop || '', klasse: o.klasse || '' };
     return {
-      invoer: 'tabel', vraag: o.vraag, hint: o.hint, uitwerking: o.uitwerking, kort: o.kort, direct: o.direct,
-      tabel: { boven: o.boven || '', kolommen: o.kolommen, rijen: o.rijen, kolomKop: o.kolomKop || '', klasse: o.klasse || '' },
+      invoer: 'tabel', vraag: o.vraag, hint: o.hint, kort: o.kort, direct: o.direct, tabel,
+      uitwerking: ingevuldeTabel(tabel) + (o.uitwerking || ''),
       controleer(waarden) {
         let i = 0, msg = null, noot = null;
         const fout = [];
@@ -200,7 +220,7 @@
   }
 
   const vast = tekst => ({ tekst });
-  const invul = (naam, o) => ({ naam, chk: getalStap(Object.assign({ vraag: '', eenheid: '' }, o)) });
+  const invul = (naam, o) => ({ naam, toon: getal(o.waarde, o.sig), chk: getalStap(Object.assign({ vraag: '', eenheid: '' }, o)) });
   const heel = (naam, waarde) => invul(naam, { waarde, sig: 1, fouten: [] });
 
   // Verhoudingstabel: c mol per 1000 mL → ? mol per V mL.
@@ -217,7 +237,7 @@
           { waarde: c.v / V.v, msg: 'Kijk naar de tabel: ? = ' + c.t + ' × ' + V.t + ' / 1000.' }] }), vast(V.t)] },
       ],
       hint: `${c.t} M betekent ${c.t} mol ${fHTML(zout.formule)} per 1000 mL oplossing. Hoeveel mol is dat in ${V.t} mL? Je mag ook ${tex('c = \\dfrac{n}{V}')} gebruiken: ${tex('n = c \\cdot V')} (V in liter).`,
-      uitwerking: `${c.t} mol ↔ 1000 mL<br>? mol ↔ ${V.t} mL<br>${tex(`? = \\dfrac{${tx(c.t)} \\times ${tx(V.t)}}{1000}`)} = <b>${getal(n)} mol ${fHTML(zout.formule)}</b><br>Of met ${tex('c = \\dfrac{n}{V}')}: ${tex(`n = c \\cdot V = ${tx(c.t)} \\times ${TG(V.v / 1000)}\\ \\mathrm{L}`)} = ${getal(n)} mol`,
+      uitwerking: `${tex(`? = \\dfrac{${tx(c.t)} \\times ${tx(V.t)}}{1000}`)} = <b>${getal(n)} mol ${fHTML(zout.formule)}</b><br>Of met ${tex('c = \\dfrac{n}{V}')}: ${tex(`n = c \\cdot V = ${tx(c.t)} \\times ${TG(V.v / 1000)}\\ \\mathrm{L}`)} = ${getal(n)} mol`,
       kort: `${getal(n)} mol ${fHTML(zout.formule)}`,
     });
   }
@@ -290,7 +310,7 @@
         getalStap({
           vraag: `Hoeveel mol ${ionHTML(z.a)} zit er in ${V.t} mL van deze oplossing?`, eenheid: 'mol', waarde: n, eind: true,
           hint: `Verhoudingstabel: ${getal(c.v * z.na)} mol ${ionHTML(z.a)} per 1000 mL. Hoeveel in ${V.t} mL?`,
-          uitwerking: `${getal(c.v * z.na)} mol ↔ 1000 mL<br>? ↔ ${V.t} mL<br>${tex(`? = \\dfrac{${TG(c.v * z.na)} \\times ${tx(V.t)}}{1000}`)} = <b>${getal(n)} mol</b><br>Of met ${tex('n = c \\cdot V')}: ${tex(`${TG(c.v * z.na)} \\times ${TG(V.v / 1000)}\\ \\mathrm{L}`)} = ${getal(n)} mol`,
+          uitwerking: `${verhTabel(`mol ${ionHTML(z.a)}`, 'mL oplossing', [[getal(c.v * z.na), '1000'], [`<b>${getal(n)}</b>`, V.t]])}${tex(`? = \\dfrac{${TG(c.v * z.na)} \\times ${tx(V.t)}}{1000}`)} = <b>${getal(n)} mol</b><br>Of met ${tex('n = c \\cdot V')}: ${tex(`${TG(c.v * z.na)} \\times ${TG(V.v / 1000)}\\ \\mathrm{L}`)} = ${getal(n)} mol`,
           fouten: [{ waarde: V.v / 1000 * c.v, msg: `Gebruik [${ionHTML(z.a)}], niet de molariteit van het zout.` }],
         }),
       ],
@@ -460,7 +480,7 @@
       getalStap({
         vraag: `Bereken [${ionHTML(X)}] in de oorspronkelijke oplossing.`, eenheid: 'M', waarde: cX, eind: kX1 === 1,
         hint: `Verhoudingstabel: ${getal(nX)} mol in ${V1.t} mL. Hoeveel mol is dat per 1000 mL?`,
-        uitwerking: `${getal(nX)} mol ↔ ${V1.t} mL<br>? ↔ 1000 mL<br>${tex(`${cT(X)} = \\dfrac{${TG(nX)} \\times 1000}{${tx(V1.t)}}`)} = <b>${getal(cX)} M</b><br>Of met ${tex('c = \\dfrac{n}{V}')}: ${tex(`\\dfrac{${TG(nX)}}{${TG(V1.v / 1000)}\\ \\mathrm{L}}`)} = ${getal(cX)} M`,
+        uitwerking: `${verhTabel(`mol ${ionHTML(X)}`, 'mL oplossing', [[getal(nX), V1.t], [`<b>${getal(cX)}</b>`, '1000']])}${tex(`${cT(X)} = \\dfrac{${TG(nX)} \\times 1000}{${tx(V1.t)}}`)} = <b>${getal(cX)} M</b><br>Of met ${tex('c = \\dfrac{n}{V}')}: ${tex(`\\dfrac{${TG(nX)}}{${TG(V1.v / 1000)}\\ \\mathrm{L}}`)} = ${getal(cX)} M`,
         fouten: [
           { waarde: nX / ((V1.v + V2.v) / 1000), msg: 'Gebruik het volume van de oorspronkelijke oplossing, niet het totale volume na het toevoegen.' },
           { waarde: nX, msg: `Dit is het aantal mol in ${V1.t} mL. Molariteit is per 1000 mL.` },

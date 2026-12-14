@@ -116,3 +116,5 @@ body .katex { line-height: 1.2; }
 body .katex .mathnormal { margin-right: 0 !important; padding-right: .06em; }
 body .katex:has(.mfrac), body .katex:has(.sqrt) { display: inline-block; margin: .3em .08em; vertical-align: middle; }
 .uitleg, .smaak li, .feedback { line-height: 1.6; }
+.uitleg .rekentabel { margin: .4rem 0 .6rem; }
+.uitleg .rekentabel th, .uitleg .rekentabel td { min-width: 5.5rem; padding: .2rem .5rem; }
