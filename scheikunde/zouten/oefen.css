@@ -109,3 +109,10 @@ body .katex .mord, body .katex .mbin, body .katex .mrel, body .katex .mopen, bod
 body .katex .mpunct, body .katex .mop, body .katex .minner { font-family: inherit; }
 body .katex .mathnormal, body .katex .mathit { font-style: italic; }
 body .katex .mathrm { font-style: normal; }
+/* Witruimte: formules met een breuk of wortel krijgen ruimte boven en onder, zodat ze de regels
+   erboven en eronder niet raken. Schuine letters krijgen een fractie extra ruimte erachter
+   (de cursief van de gewone letter is breder dan die van KaTeX zelf). */
+body .katex { line-height: 1.2; }
+body .katex .mathnormal { margin-right: 0 !important; padding-right: .06em; }
+body .katex:has(.mfrac), body .katex:has(.sqrt) { display: inline-block; margin: .3em .08em; vertical-align: middle; }
+.uitleg, .smaak li, .feedback { line-height: 1.6; }
