@@ -16,6 +16,16 @@
     .smaak .herken { color: var(--muted); }
     details.kaart-uitleg { margin: 0 0 1.25rem; }
     details.kaart-uitleg summary { font-weight: 600; }
+    .onderwerp { --kleur: var(--accent); margin: 1rem 0 0; padding: .1rem 0 .1rem .9rem; border-left: 4px solid var(--kleur); }
+    .onderwerp-kop { margin: 0; font-size: 1.05rem; color: var(--kleur); }
+    .onderwerp-sub { margin: .1rem 0 0; color: var(--muted); font-size: .9rem; }
+    .onderwerp .smaak { border-top: 3px solid var(--kleur); }
+    .onderwerp .smaak .nr { color: var(--kleur); }
+    .o-zwak .smaken { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .o-reactie { --kleur: #7a4fc4; } .o-sterk { --kleur: #c2410c; } .o-zwak { --kleur: #2f5fd0; } .o-titratie { --kleur: #1f8a4c; }
+    @media (prefers-color-scheme: dark) {
+      .o-reactie { --kleur: #b69cff; } .o-sterk { --kleur: #ff9a6b; } .o-zwak { --kleur: #7ea2ff; } .o-titratie { --kleur: #5fd38d; }
+    }
   </style>
   <link rel="stylesheet" href="../katex/katex.min.css?v=20261214p">
 </head>
@@ -27,76 +37,98 @@
 
     <details class="kaart-uitleg" open>
       <summary>Strategiekaart</summary>
-      <div class="smaken">
-        <div class="smaak">
-          <h3>Reactie met water</h3>
-          <p class="herken">Herken: een zuur, base of zout wordt in water opgelost. Zoek het deeltje op in Binas tabel 49.</p>
-          <ol>
-            <li><b>Sterk zuur</b> (boven H<sub>3</sub>O<sup>+</sup>): HCl + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup> + Cl<sup>−</sup>. Zwavelzuur staat 2 H<sup>+</sup> af.</li>
-            <li><b>Zwak zuur</b>: HA + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + A<sup>−</sup> (evenwicht!).</li>
-            <li><b>Sterke base</b>: een hydroxide valt alleen uiteen (NaOH → Na<sup>+</sup> + OH<sup>−</sup>); O<sup>2−</sup> en S<sup>2−</sup> reageren volledig met water.</li>
-            <li><b>Zwakke base</b>: B + H<sub>2</sub>O ⇌ BH<sup>+</sup> + OH<sup>−</sup>.</li>
-            <li>Tribune-ionen (Na<sup>+</sup>, K<sup>+</sup>, Cl<sup>−</sup>, …) laat je weg. H<sup>+</sup> in plaats van H<sub>3</sub>O<sup>+</sup> mag ook.</li>
-          </ol>
+      <section class="onderwerp o-reactie">
+        <h3 class="onderwerp-kop">1 · Reactievergelijkingen</h3>
+        <p class="onderwerp-sub">Wat doet een zuur of base in water, en wat gebeurt er als je een zuur en een base samenvoegt?</p>
+        <div class="smaken">
+          <div class="smaak">
+            <h3>Reactie met water</h3>
+            <p class="herken">Herken: een zuur, base of zout wordt in water opgelost. Zoek het deeltje op in Binas tabel 49.</p>
+            <ol>
+              <li><b>Sterk zuur</b> (boven H<sub>3</sub>O<sup>+</sup>): HCl + H<sub>2</sub>O → H<sub>3</sub>O<sup>+</sup> + Cl<sup>−</sup>. Zwavelzuur staat 2 H<sup>+</sup> af.</li>
+              <li><b>Zwak zuur</b>: HA + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + A<sup>−</sup> (evenwicht!).</li>
+              <li><b>Sterke base</b>: een hydroxide valt alleen uiteen (NaOH → Na<sup>+</sup> + OH<sup>−</sup>); O<sup>2−</sup> en S<sup>2−</sup> reageren volledig met water.</li>
+              <li><b>Zwakke base</b>: B + H<sub>2</sub>O ⇌ BH<sup>+</sup> + OH<sup>−</sup>.</li>
+              <li>Tribune-ionen (Na<sup>+</sup>, K<sup>+</sup>, Cl<sup>−</sup>, …) laat je weg. H<sup>+</sup> in plaats van H<sub>3</sub>O<sup>+</sup> mag ook.</li>
+            </ol>
+          </div>
+          <div class="smaak">
+            <h3>Zuur-basereactie</h3>
+            <p class="herken">Herken: twee oplossingen (of een vaste stof en een zuur) worden samengevoegd.</p>
+            <ol>
+              <li>Welke deeltjes zitten er in elke oplossing? Sterke zuren en zouten: ionen. Zwakke zuren en basen: moleculen. Slecht oplosbaar (Binas 45A): vaste stof.</li>
+              <li>Zoek het sterkste zuur en de sterkste base op in Binas tabel 49 (water telt ook mee).</li>
+              <li>Staat het zuur hoger dan de base? Dan reageren ze: het zuur geeft een H<sup>+</sup> aan de base. Anders: geen reactie.</li>
+              <li>Sterk zuur of sterke base erbij: aflopend (→). H<sub>2</sub>CO<sub>3</sub> valt uiteen in CO<sub>2</sub> + H<sub>2</sub>O.</li>
+            </ol>
+          </div>
         </div>
-        <div class="smaak">
-          <h3>Zuur-basereactie</h3>
-          <p class="herken">Herken: twee oplossingen (of een vaste stof en een zuur) worden samengevoegd.</p>
-          <ol>
-            <li>Welke deeltjes zitten er in elke oplossing? Sterke zuren en zouten: ionen. Zwakke zuren en basen: moleculen. Slecht oplosbaar (Binas 45A): vaste stof.</li>
-            <li>Zoek het sterkste zuur en de sterkste base op in Binas tabel 49 (water telt ook mee).</li>
-            <li>Staat het zuur hoger dan de base? Dan reageren ze: het zuur geeft een H<sup>+</sup> aan de base. Anders: geen reactie.</li>
-            <li>Sterk zuur of sterke base erbij: aflopend (→). H<sub>2</sub>CO<sub>3</sub> valt uiteen in CO<sub>2</sub> + H<sub>2</sub>O.</li>
-          </ol>
+      </section>
+      <section class="onderwerp o-sterk">
+        <h3 class="onderwerp-kop">2 · Rekenen: sterke zuren en basen</h3>
+        <p class="onderwerp-sub">Volledig geïoniseerd: geen K nodig.</p>
+        <div class="smaken">
+          <div class="smaak">
+            <h3>Sterk zuur of sterke base</h3>
+            <p class="herken">Herken: zoutzuur, salpeterzuur, natronloog, kaliloog, Ba(OH)<sub>2</sub>, Ca(OH)<sub>2</sub>. Geen K nodig.</p>
+            <ol>
+              <li>\(c = \dfrac{n}{V}\). Volledig geïoniseerd: \([\mathrm{H_3O^+}] = c\), of \([\mathrm{OH^-}] = c \times\) aantal OH<sup>−</sup>.</li>
+              <li>\(\mathrm{pH} = -\log[\mathrm{H_3O^+}]\), of eerst de pOH en dan \(\mathrm{pH} = 14{,}00 - \mathrm{pOH}\). Terug: \([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\).</li>
+              <li>Verdunnen: de concentratie gedeeld door de verdunningsfactor.</li>
+              <li>(Gedeeltelijk) neutraliseren: mol H<sub>3</sub>O<sup>+</sup> en mol OH<sup>−</sup> uitrekenen met \(n = c \cdot V\), aftrekken (1 : 1), dan \(c = \dfrac{n}{V}\) met het totale volume.</li>
+            </ol>
+          </div>
         </div>
-        <div class="smaak">
-          <h3>Sterk zuur of sterke base</h3>
-          <p class="herken">Herken: zoutzuur, salpeterzuur, natronloog, kaliloog, Ba(OH)<sub>2</sub>, Ca(OH)<sub>2</sub>. Geen K nodig.</p>
-          <ol>
-            <li>\(c = \dfrac{n}{V}\). Volledig geïoniseerd: \([\mathrm{H_3O^+}] = c\), of \([\mathrm{OH^-}] = c \times\) aantal OH<sup>−</sup>.</li>
-            <li>\(\mathrm{pH} = -\log[\mathrm{H_3O^+}]\), of eerst de pOH en dan \(\mathrm{pH} = 14{,}00 - \mathrm{pOH}\). Terug: \([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\).</li>
-            <li>Verdunnen: de concentratie gedeeld door de verdunningsfactor.</li>
-            <li>(Gedeeltelijk) neutraliseren: mol H<sub>3</sub>O<sup>+</sup> en mol OH<sup>−</sup> uitrekenen met \(n = c \cdot V\), aftrekken (1 : 1), dan \(c = \dfrac{n}{V}\) met het totale volume.</li>
-          </ol>
+      </section>
+      <section class="onderwerp o-zwak">
+        <h3 class="onderwerp-kop">3 · Rekenen: zwakke zuren en basen (drie smaken)</h3>
+        <p class="onderwerp-sub">Evenwicht: K<sub>z</sub> of K<sub>b</sub> uit Binas tabel 49. Kijk wat gegeven is en wat gevraagd wordt.</p>
+        <div class="smaken">
+          <div class="smaak">
+            <h3><span class="nr">Zwak 1</span> pH berekenen</h3>
+            <p class="herken">Herken: de concentratie van een zwak zuur of zwakke base is gegeven (ook een zout als natriumacetaat, kaliumcyanide of ammoniumchloride; K<sub>z</sub> en K<sub>b</sub> zoek je op in Binas tabel 49); de pH wordt gevraagd.</p>
+            <ol>
+              <li>Reactie met water (⇌) en een BOE-schema.</li>
+              <li>\(K_\mathrm{z}\) of \(K_\mathrm{b}\) uit Binas 49, of \(K_\mathrm{b} = \dfrac{K_\mathrm{w}}{K_\mathrm{z}}\).</li>
+              <li>\(K = \dfrac{x^2}{c - x}\). Is c ≥ 0,10 M, dan verwaarloos je x naast c: \(K = \dfrac{x^2}{c}\), dus \(x = \sqrt{K \cdot c}\).</li>
+              <li>\(x = [\mathrm{H_3O^+}]\) of \([\mathrm{OH^-}]\), dan de pH.</li>
+            </ol>
+          </div>
+          <div class="smaak">
+            <h3><span class="nr">Zwak 2</span> Beginhoeveelheid bij gegeven pH</h3>
+            <p class="herken">Herken: de pH is gegeven; gevraagd wordt hoeveel zwak zuur of zwakke base er is opgelost (concentratie of gram).</p>
+            <ol>
+              <li>Uit de pH: \(x = [\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\) (of via de pOH \([\mathrm{OH^-}]\)).</li>
+              <li>BOE-schema: x verwaarlozen naast c<sub>0</sub>, dus \(K = \dfrac{x^2}{c_0}\) en \(c_0 = \dfrac{x^2}{K}\).</li>
+              <li>Eventueel verder: \(n = c_0 \cdot V\) en \(m = n \cdot M\).</li>
+            </ol>
+          </div>
+          <div class="smaak">
+            <h3><span class="nr">Zwak 3</span> Verhouding of % geïoniseerd</h3>
+            <p class="herken">Herken: de pH is gegeven; gevraagd wordt de verhouding zuur / geconjugeerde base of welk percentage geïoniseerd is.</p>
+            <ol>
+              <li>\([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\); \(K_\mathrm{z}\) opzoeken in Binas 49.</li>
+              <li>\(\dfrac{[\mathrm{A^-}]}{[\mathrm{HA}]} = \dfrac{K_\mathrm{z}}{[\mathrm{H_3O^+}]}\)</li>
+              <li>\(\%\ \text{geïoniseerd} = \dfrac{[\mathrm{A^-}]}{[\mathrm{HA}] + [\mathrm{A^-}]} \times 100\%\)</li>
+            </ol>
+          </div>
         </div>
-        <div class="smaak">
-          <h3><span class="nr">Zwak 1</span> pH berekenen</h3>
-          <p class="herken">Herken: de concentratie van een zwak zuur of zwakke base is gegeven (ook een zout als natriumacetaat, kaliumcyanide of ammoniumchloride; K<sub>z</sub> en K<sub>b</sub> zoek je op in Binas tabel 49); de pH wordt gevraagd.</p>
-          <ol>
-            <li>Reactie met water (⇌) en een BOE-schema.</li>
-            <li>\(K_\mathrm{z}\) of \(K_\mathrm{b}\) uit Binas 49, of \(K_\mathrm{b} = \dfrac{K_\mathrm{w}}{K_\mathrm{z}}\).</li>
-            <li>\(K = \dfrac{x^2}{c - x}\). Is c ≥ 0,10 M, dan verwaarloos je x naast c: \(K = \dfrac{x^2}{c}\), dus \(x = \sqrt{K \cdot c}\).</li>
-            <li>\(x = [\mathrm{H_3O^+}]\) of \([\mathrm{OH^-}]\), dan de pH.</li>
-          </ol>
+      </section>
+      <section class="onderwerp o-titratie">
+        <h3 class="onderwerp-kop">4 · Titratie</h3>
+        <p class="onderwerp-sub">Concentratie bepalen met een buret.</p>
+        <div class="smaken">
+          <div class="smaak">
+            <h3>Titratie</h3>
+            <p class="herken">Herken: buret, equivalentiepunt, toegevoegd volume.</p>
+            <ol>
+              <li>\(n(\text{titrant}) = c \cdot V\), met V in liter.</li>
+              <li>Reactievergelijking: verhouding zuur : base (vaak 1 : 1).</li>
+              <li>mol in de portie; \(c = \dfrac{n}{V}\) met het volume van de portie. Let op een eventuele verdunning.</li>
+            </ol>
+          </div>
         </div>
-        <div class="smaak">
-          <h3><span class="nr">Zwak 2</span> Beginhoeveelheid bij gegeven pH</h3>
-          <p class="herken">Herken: de pH is gegeven; gevraagd wordt hoeveel zwak zuur of zwakke base er is opgelost (concentratie of gram).</p>
-          <ol>
-            <li>Uit de pH: \(x = [\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\) (of via de pOH \([\mathrm{OH^-}]\)).</li>
-            <li>BOE-schema: x verwaarlozen naast c<sub>0</sub>, dus \(K = \dfrac{x^2}{c_0}\) en \(c_0 = \dfrac{x^2}{K}\).</li>
-            <li>Eventueel verder: \(n = c_0 \cdot V\) en \(m = n \cdot M\).</li>
-          </ol>
-        </div>
-        <div class="smaak">
-          <h3><span class="nr">Zwak 3</span> Verhouding of % geïoniseerd</h3>
-          <p class="herken">Herken: de pH is gegeven; gevraagd wordt de verhouding zuur / geconjugeerde base of welk percentage geïoniseerd is.</p>
-          <ol>
-            <li>\([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\); \(K_\mathrm{z}\) opzoeken in Binas 49.</li>
-            <li>\(\dfrac{[\mathrm{A^-}]}{[\mathrm{HA}]} = \dfrac{K_\mathrm{z}}{[\mathrm{H_3O^+}]}\)</li>
-            <li>\(\%\ \text{geïoniseerd} = \dfrac{[\mathrm{A^-}]}{[\mathrm{HA}] + [\mathrm{A^-}]} \times 100\%\)</li>
-          </ol>
-        </div>
-        <div class="smaak">
-          <h3>Titratie</h3>
-          <p class="herken">Herken: buret, equivalentiepunt, toegevoegd volume.</p>
-          <ol>
-            <li>\(n(\text{titrant}) = c \cdot V\), met V in liter.</li>
-            <li>Reactievergelijking: verhouding zuur : base (vaak 1 : 1).</li>
-            <li>mol in de portie; \(c = \dfrac{n}{V}\) met het volume van de portie. Let op een eventuele verdunning.</li>
-          </ol>
-        </div>
-      </div>
+      </section>
     </details>
 
     <div class="kiezer" id="kiezer" role="group" aria-label="Soorten opgaven"></div>
