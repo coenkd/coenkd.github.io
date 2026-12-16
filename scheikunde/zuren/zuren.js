@@ -99,6 +99,11 @@
       fouten: [{ waarde: andere, msg: `Dat is ${soortK === 'z' ? 'K<sub>b</sub> van de geconjugeerde base' : 'K<sub>z</sub> van het geconjugeerde zuur'}. Je hebt ${K} van ${formule} nodig.` }] });
   }
   const kzOpzoeken = z => z.binas ? [opzoekStap(z.naam, z.ha, 'z', z.Kz, z.Kb)] : [];
+  // Evenwichtsvoorwaarde als eerste regel van elke zwak-uitwerking.
+  const evwZ = (zuur, base) => tex(`K_\\mathrm{z} = \\dfrac{${HT} \\cdot [${chemT(base)}]}{[${chemT(zuur)}]}`);
+  const evwB = (base, zuur) => tex(`K_\\mathrm{b} = \\dfrac{[${chemT(zuur)}] \\cdot ${OHT}}{[${chemT(base)}]}`);
+  // Invullen met het BOE-schema en x verwaarlozen naast c0.
+  const invullen = (K, c) => tex(`${K} = \\dfrac{x \\cdot x}{${TG(c, 2)} - x} \\approx \\dfrac{x^2}{${TG(c, 2)}}`);
   const kzTekst = z => z.binas ? `K<sub>z</sub>(${z.naam}) = ${sci(z.Kz, 2)} (Binas tabel 49)` : `K<sub>z</sub> = ${sci(z.Kz, 2)} (gegeven)`;
   const gegevenKz = z => z.binas ? '' : ` Gegeven: K<sub>z</sub> = ${sci(z.Kz, 2)}.`;
 
@@ -310,8 +315,8 @@
           smaakStap('zwakph', `${cap(z.naam)} is een zwak zuur: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>z</sub>.`),
           ...kzOpzoeken(z),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
-            hint: `${z.ha} + H<sub>2</sub>O ⇌ ${H3O} + ${z.a}. Stel een BOE-schema op. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
-            uitwerking: `${boe([z.ha, H3O, z.a], getal(c, 2))}${kzTekst(z)}<br>c ≥ 0,10 M, dus x verwaarlozen naast c: ${tex(`\\dfrac{x^2}{${TG(c, 2)}} = ${T(z.Kz, 2)}`)}<br>${tex(`x = \\sqrt{${T(z.Kz, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
+            hint: `${z.ha} + H<sub>2</sub>O ⇌ ${H3O} + ${z.a}. Begin met de evenwichtsvoorwaarde ${evwZ(z.ha, z.a)} en stel een BOE-schema op. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
+            uitwerking: `Evenwichtsvoorwaarde: ${evwZ(z.ha, z.a)}${boe([z.ha, H3O, z.a], getal(c, 2))}${kzTekst(z)}<br>Invullen, c ≥ 0,10 M dus x verwaarlozen naast c: ${invullen('K_\\mathrm{z}', c)}<br>${tex(`\\dfrac{x^2}{${TG(c, 2)}} = ${T(z.Kz, 2)}`)}<br>${tex(`x = \\sqrt{${T(z.Kz, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
             fouten: [{ waarde: c, msg: `Een zwak zuur is niet volledig geïoniseerd: [${H3O}] is veel kleiner dan c. Gebruik K<sub>z</sub>.` },
               { waarde: z.Kz * c, msg: `${tex('K_\\mathrm{z} = \\dfrac{x^2}{c}')}: je moet nog de wortel nemen.` }] }),
           phStap({ waarde: -lg(x), ook: [-lg(xb)], dec: 2, eind: true, hint: F.pH,
@@ -329,8 +334,8 @@
           smaakStap('zwakph', 'Ammoniak is een zwakke base: maar een klein deel reageert met water. Evenwicht, dus BOE-schema met K<sub>b</sub>.'),
           opzoekStap('ammoniak', 'NH<sub>3</sub>', 'b', AMMONIAK.Kb, AMMONIAK.Kz),
           getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
-            hint: `NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + ${OH}. BOE-schema met K<sub>b</sub> uit Binas tabel 49. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
-            uitwerking: `${boe([b.b, b.bh, OH], getal(c, 2))}K<sub>b</sub>(NH<sub>3</sub>) = 1,8·10<sup>−5</sup> (Binas tabel 49)<br>c ≥ 0,10 M, dus x verwaarlozen: ${tex(`x = \\sqrt{1{,}8 \\cdot 10^{-5} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
+            hint: `NH<sub>3</sub> + H<sub>2</sub>O ⇌ NH<sub>4</sub><sup>+</sup> + ${OH}. Begin met de evenwichtsvoorwaarde ${evwB(b.b, b.bh)}, dan een BOE-schema met K<sub>b</sub> uit Binas tabel 49. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
+            uitwerking: `Evenwichtsvoorwaarde: ${evwB(b.b, b.bh)}${boe([b.b, b.bh, OH], getal(c, 2))}K<sub>b</sub>(NH<sub>3</sub>) = 1,8·10<sup>−5</sup> (Binas tabel 49)<br>Invullen, c ≥ 0,10 M dus x verwaarlozen: ${invullen('K_\\mathrm{b}', c)}<br>${tex(`x = \\sqrt{1{,}8 \\cdot 10^{-5} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
             fouten: [{ waarde: c, msg: `Een zwakke base reageert maar voor een klein deel: [${OH}] is veel kleiner dan c. Gebruik K<sub>b</sub>.` }] }),
           phStap({ waarde: 14 + lg(x), ook: [14 + lg(xb)], dec: 2, eind: true, hint: `Eerst ${F.pOH}, dan ${F.pH14}.`,
             uitwerking: `${tex(`\\mathrm{pOH} = -\\log(${T(x)}) = ${TP(-lg(x))}`)}<br>${tex(`\\mathrm{pH} = 14{,}00 - ${TP(-lg(x))}`)} = <b>${ph2(14 + lg(x))}</b>`,
@@ -371,15 +376,15 @@
     }));
     if (isBase) {
       stappen.push(getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
-        hint: `${zb.b} + H<sub>2</sub>O ⇌ ${zb.bh} + ${OH}. BOE-schema met K<sub>b</sub>. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
-        uitwerking: `${boe([zb.b, zb.bh, OH], getal(c, 2))}c ≥ 0,10 M, dus x verwaarlozen: ${tex(`x = \\sqrt{${T(K, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
+        hint: `${zb.b} + H<sub>2</sub>O ⇌ ${zb.bh} + ${OH}. Begin met de evenwichtsvoorwaarde ${evwB(zb.b, zb.bh)}, dan een BOE-schema. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
+        uitwerking: `Evenwichtsvoorwaarde: ${evwB(zb.b, zb.bh)}${boe([zb.b, zb.bh, OH], getal(c, 2))}Invullen, c ≥ 0,10 M dus x verwaarlozen: ${invullen('K_\\mathrm{b}', c)}<br>${tex(`x = \\sqrt{${T(K, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>`,
         fouten: [{ waarde: c, msg: `${zb.b} is een zwakke base: maar een klein deel reageert. Gebruik K<sub>b</sub>.` }] }));
       stappen.push(phStap({ waarde: 14 + lg(x), ook: [14 + lg(xb)], dec: 2, eind: true, hint: `${F.pOH}, ${F.pH14}.`,
         uitwerking: `${tex(`\\mathrm{pOH} = -\\log(${T(x)}) = ${TP(-lg(x))}`)}<br>${tex(`\\mathrm{pH} = 14{,}00 - ${TP(-lg(x))}`)} = <b>${ph2(14 + lg(x))}</b>` }));
     } else {
       stappen.push(getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, ook: [xb], sig: 2,
-        hint: `NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + ${H3O}. BOE-schema met K<sub>z</sub>. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
-        uitwerking: `${boe(['NH<sub>4</sub><sup>+</sup>', 'NH<sub>3</sub>', H3O], getal(c, 2))}c ≥ 0,10 M, dus x verwaarlozen: ${tex(`x = \\sqrt{${T(K, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>` }));
+        hint: `NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O ⇌ NH<sub>3</sub> + ${H3O}. Begin met de evenwichtsvoorwaarde ${evwZ(AMMONIAK.bh, AMMONIAK.b)}, dan een BOE-schema. Omdat c ≥ 0,10 M mag je x verwaarlozen naast c: ${F.benader}, dus ${F.wortel}.`,
+        uitwerking: `Evenwichtsvoorwaarde: ${evwZ(AMMONIAK.bh, AMMONIAK.b)}${boe(['NH<sub>4</sub><sup>+</sup>', 'NH<sub>3</sub>', H3O], getal(c, 2))}Invullen, c ≥ 0,10 M dus x verwaarlozen: ${invullen('K_\\mathrm{z}', c)}<br>${tex(`x = \\sqrt{${T(K, 2)} \\times ${TG(c, 2)}}`)} = <b>${sci(x)} M</b>` }));
       stappen.push(phStap({ waarde: -lg(x), ook: [-lg(xb)], dec: 2, eind: true, hint: F.pH,
         uitwerking: `${tex(`\\mathrm{pH} = -\\log(${T(x)})`)} = <b>${ph2(-lg(x))}</b>` }));
     }
@@ -420,8 +425,8 @@
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, sig: 2, hint: `${F.h10}.`,
             uitwerking: `${tex(`${HT} = 10^{-${TP(p)}}`)} = <b>${sci(x)} M</b> = x` }),
           getalStap({ vraag: 'Bereken de beginconcentratie c<sub>0</sub>.', eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
-            hint: `In het BOE-schema is [${H3O}] = [${z.a}] = x. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{z} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{z}}')}.`,
-            uitwerking: `${kzTekst(z)}<br>x verwaarlozen naast c<sub>0</sub>: ${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{z}} = \\dfrac{(${T(x)})^2}{${T(z.Kz, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
+            hint: `Begin met de evenwichtsvoorwaarde ${evwZ(z.ha, z.a)}. In het BOE-schema is [${H3O}] = [${z.a}] = x en [${z.ha}] = c<sub>0</sub> − x. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{z} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{z}}')}.`,
+            uitwerking: `Evenwichtsvoorwaarde: ${evwZ(z.ha, z.a)}<br>${kzTekst(z)}<br>Invullen, x verwaarlozen naast c<sub>0</sub>: ${tex('K_\\mathrm{z} = \\dfrac{x \\cdot x}{c_0 - x} \\approx \\dfrac{x^2}{c_0}')}<br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{z}} = \\dfrac{(${T(x)})^2}{${T(z.Kz, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
             fouten: [{ waarde: x, msg: `Dit is [${H3O}]. Een zwak zuur is maar voor een klein deel geïoniseerd, dus c<sub>0</sub> is veel groter: c<sub>0</sub> = x² / K<sub>z</sub>.` }] }),
         ],
       };
@@ -442,8 +447,8 @@
         phStap({ naam: 'pOH', waarde: poh, hint: F.pOH14, uitwerking: `${tex(`\\mathrm{pOH} = 14{,}00 - ${TP(p)}`)} = <b>${ph2(poh)}</b>` }),
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, sig: 2, hint: `${F.oh10}.`, uitwerking: `${tex(`${OHT} = 10^{-${TP(poh)}}`)} = <b>${sci(x)} M</b> = x` }),
         getalStap({ vraag: `Bereken de beginconcentratie ${b.stof}.`, eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
-          hint: `${b.deeltje} + H<sub>2</sub>O ⇌ ${b.bh} + ${OH}. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{b}}')}.`,
-          uitwerking: `K<sub>b</sub>(${b.deeltje}) = ${sci(b.Kb, 2)} (Binas tabel 49)<br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{b}} = \\dfrac{(${T(x)})^2}{${T(b.Kb, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
+          hint: `${b.deeltje} + H<sub>2</sub>O ⇌ ${b.bh} + ${OH}. Begin met de evenwichtsvoorwaarde ${evwB(b.deeltje, b.bh)}. In het BOE-schema is [${b.bh}] = [${OH}] = x. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{b}}')}.`,
+          uitwerking: `Evenwichtsvoorwaarde: ${evwB(b.deeltje, b.bh)}<br>K<sub>b</sub>(${b.deeltje}) = ${sci(b.Kb, 2)} (Binas tabel 49)<br>Invullen, x verwaarlozen naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x \\cdot x}{c_0 - x} \\approx \\dfrac{x^2}{c_0}')}<br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{b}} = \\dfrac{(${T(x)})^2}{${T(b.Kb, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
           fouten: [{ waarde: x, msg: `Dit is [${OH}]. Een zwakke base reageert maar voor een klein deel: c<sub>0</sub> = x² / K<sub>b</sub>.` }] }),
       ],
     };
@@ -466,7 +471,7 @@
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: h, sig: 2, hint: `${F.h10}.`, uitwerking: `${tex(`${HT} = 10^{-${TP(p)}}`)} = <b>${sci(h, 2)} M</b>` }),
           getalStap({ vraag: `Bereken de verhouding [${z.a}] / [${z.ha}].`, eenheid: '', waarde: r, sig: 2,
             hint: `${tex(`K_\\mathrm{z} = \\dfrac{${HT}[${chemT(z.a)}]}{[${chemT(z.ha)}]}`)}, dus ${tex(`\\dfrac{[${chemT(z.a)}]}{[${chemT(z.ha)}]} = \\dfrac{K_\\mathrm{z}}{${HT}}`)}.`,
-            uitwerking: `${kzTekst(z)}<br>${tex(`\\dfrac{[${chemT(z.a)}]}{[${chemT(z.ha)}]} = \\dfrac{${T(z.Kz, 2)}}{${T(h, 2)}}`)} = <b>${sci(r, 2)}</b>`,
+            uitwerking: `Evenwichtsvoorwaarde: ${evwZ(z.ha, z.a)}<br>${kzTekst(z)}<br>${tex(`\\dfrac{[${chemT(z.a)}]}{[${chemT(z.ha)}]} = \\dfrac{${T(z.Kz, 2)}}{${T(h, 2)}}`)} = <b>${sci(r, 2)}</b>`,
             fouten: [{ waarde: 1 / r, msg: `Omgedraaid: dit is [${z.ha}]/[${z.a}].` }] }),
           getalStap({ vraag: `Welk percentage komt voor als ${z.a}?`, eenheid: '%', waarde: pA, sig: 2, eind: true,
             hint: `${tex(`\\% = \\dfrac{[${chemT(z.a)}]}{[${chemT(z.ha)}] + [${chemT(z.a)}]} \\times 100\\%`)}. Neem [${z.ha}] = 1, dan is [${z.a}] de verhouding.`,
@@ -495,7 +500,7 @@
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: oh, sig: 2, hint: `${F.oh10}.`, uitwerking: `${tex(`${OHT} = 10^{-${TP(14 - p)}}`)} = <b>${sci(oh, 2)} M</b>` }),
         getalStap({ vraag: `Bereken de verhouding [${bhS}] / [${bS}].`, eenheid: '', waarde: r, sig: 2,
           hint: `${tex(`K_\\mathrm{b} = \\dfrac{[${chemT(bhS)}]${OHT}}{[${chemT(bS)}]}`)}, dus ${tex(`\\dfrac{[${chemT(bhS)}]}{[${chemT(bS)}]} = \\dfrac{K_\\mathrm{b}}{${OHT}}`)}.`,
-          uitwerking: `K<sub>b</sub> = ${sci(Kb, 2)}${binas ? ' (Binas tabel 49)' : ''}<br>[${bhS}]/[${bS}] = <b>${sci(r, 2)}</b>`,
+          uitwerking: `Evenwichtsvoorwaarde: ${evwB(bS, bhS)}<br>K<sub>b</sub> = ${sci(Kb, 2)}${binas ? ' (Binas tabel 49)' : ''}<br>${tex(`\\dfrac{[${chemT(bhS)}]}{[${chemT(bS)}]} = \\dfrac{${T(Kb, 2)}}{${T(oh, 2)}}`)} = <b>${sci(r, 2)}</b>`,
           fouten: [{ waarde: 1 / r, msg: `Omgedraaid: dit is [${bS}]/[${bhS}].` }] }),
         getalStap({ vraag: 'Welk percentage is geprotoneerd?', eenheid: '%', waarde: pr, sig: 2, eind: true,
           hint: `${tex(`\\% = \\dfrac{[${chemT(bhS)}]}{[${chemT(bS)}] + [${chemT(bhS)}]} \\times 100\\%`)}.`,
