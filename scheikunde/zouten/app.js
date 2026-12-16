@@ -113,7 +113,7 @@
     const meer = stappen.length > 1;
     staat.wacht = false;
     el.vraag.innerHTML = staat.direct
-      ? `${s.vraag}<div class="direct-uitleg">Reken het zelf uit en geef het eindantwoord. Lastig? Kies <b>Stap voor stap</b>.</div>`
+      ? `${s.vraag}<div class="direct-uitleg">${s.directTekst || 'Reken het zelf uit en geef het eindantwoord. Lastig? Kies <b>Stap voor stap</b>.'}</div>`
       : (meer ? `<span class="letter">${LETTERS[staat.stap]})</span> ` : '') + s.vraag;
     el.uitleg.className = 'uitleg';
     el.uitleg.innerHTML = '';
@@ -122,6 +122,7 @@
     if (el.stapvoorstap) el.stapvoorstap.hidden = !staat.direct;
     el.toon.hidden = false;
     el.geen.hidden = !s.geenKnop;
+    if (s.geenKnop) el.geen.textContent = s.geenTekst || 'Geen neerslag';
 
     const keuze = s.invoer === 'keuze';
     const tabel = s.invoer === 'tabel';
