@@ -22,8 +22,10 @@
     .onderwerp .smaak { border-top: 3px solid var(--kleur); }
     .onderwerp .smaak .nr { color: var(--kleur); }
     .o-zwak .smaken { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .o-kennis { --kleur: #5b6475; }
     .o-reactie { --kleur: #7a4fc4; } .o-sterk { --kleur: #c2410c; } .o-zwak { --kleur: #2f5fd0; } .o-titratie { --kleur: #1f8a4c; }
     @media (prefers-color-scheme: dark) {
+      .o-kennis { --kleur: #b4bccb; }
       .o-reactie { --kleur: #b69cff; } .o-sterk { --kleur: #ff9a6b; } .o-zwak { --kleur: #7ea2ff; } .o-titratie { --kleur: #5fd38d; }
     }
   </style>
@@ -34,6 +36,56 @@
     <a class="terug" href="../index.html">← Scheikunde</a>
     <h1>Zuren en basen</h1>
     <p class="intro">vwo 5 · Eerst de reactievergelijkingen: wat doet een zuur of base in water, en wat gebeurt er als je een zuur en een base samenvoegt? Daarna het rekenen. Elke rekenopgave begint met de vraag: welk type is dit? Herken je het type, dan weet je de strategie. Bij zwakke zuren en basen zijn er <b>drie smaken</b>. Houd Binas tabel 49 bij de hand (K<sub>z</sub> en K<sub>b</sub>). K<sub>w</sub> = 1,0·10<sup>−14</sup> (25 °C).</p>
+
+    <details class="kaart-uitleg" open>
+      <summary>Kenniskaart</summary>
+      <section class="onderwerp o-kennis">
+        <h3 class="onderwerp-kop">Formules en evenwichtsvoorwaarden</h3>
+        <p class="onderwerp-sub">Bij 25 °C (298 K). Water en vaste stoffen staan niet in een evenwichtsvoorwaarde.</p>
+        <div class="smaken">
+          <div class="smaak">
+            <h3>pH en pOH</h3>
+            <ol>
+              <li>\(\mathrm{pH} = -\log[\mathrm{H_3O^+}]\) en terug: \([\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\)</li>
+              <li>\(\mathrm{pOH} = -\log[\mathrm{OH^-}]\) en terug: \([\mathrm{OH^-}] = 10^{-\mathrm{pOH}}\)</li>
+              <li>\(\mathrm{pH} + \mathrm{pOH} = 14{,}00\)</li>
+              <li>Significantie: de pH krijgt evenveel decimalen als [H<sub>3</sub>O<sup>+</sup>] significante cijfers heeft.</li>
+              <li>Zuur: pH &lt; 7, neutraal: pH = 7, basisch: pH &gt; 7.</li>
+            </ol>
+          </div>
+          <div class="smaak">
+            <h3>Waterevenwicht</h3>
+            <p>\(\mathrm{2\,H_2O \rightleftharpoons H_3O^+ + OH^-}\)</p>
+            <p>\(K_\mathrm{w} = [\mathrm{H_3O^+}] \cdot [\mathrm{OH^-}] = 1{,}0 \cdot 10^{-14}\)</p>
+            <p>\(\mathrm{p}K_\mathrm{w} = 14{,}00\). K<sub>w</sub> hangt af van de temperatuur: Binas tabel 50A.</p>
+            <p class="herken">In elke oplossing geldt dit evenwicht. Ken je [H<sub>3</sub>O<sup>+</sup>], dan ken je ook [OH<sup>−</sup>].</p>
+          </div>
+          <div class="smaak">
+            <h3>Zwak zuur: K<sub>z</sub></h3>
+            <p>\(\mathrm{HA + H_2O \rightleftharpoons H_3O^+ + A^-}\)</p>
+            <p>\(K_\mathrm{z} = \dfrac{[\mathrm{H_3O^+}] \cdot [\mathrm{A^-}]}{[\mathrm{HA}]}\)</p>
+            <p>Voorbeeld: \(\mathrm{CH_3COOH + H_2O \rightleftharpoons H_3O^+ + CH_3COO^-}\)<br>
+              \(K_\mathrm{z} = \dfrac{[\mathrm{H_3O^+}] \cdot [\mathrm{CH_3COO^-}]}{[\mathrm{CH_3COOH}]} = 1{,}7 \cdot 10^{-5}\)</p>
+            <p class="herken">Hoe groter K<sub>z</sub>, hoe sterker het zuur. Binas tabel 49.</p>
+          </div>
+          <div class="smaak">
+            <h3>Zwakke base: K<sub>b</sub></h3>
+            <p>\(\mathrm{B + H_2O \rightleftharpoons BH^+ + OH^-}\)</p>
+            <p>\(K_\mathrm{b} = \dfrac{[\mathrm{BH^+}] \cdot [\mathrm{OH^-}]}{[\mathrm{B}]}\)</p>
+            <p>Voorbeeld: \(\mathrm{NH_3 + H_2O \rightleftharpoons NH_4^+ + OH^-}\)<br>
+              \(K_\mathrm{b} = \dfrac{[\mathrm{NH_4^+}] \cdot [\mathrm{OH^-}]}{[\mathrm{NH_3}]} = 1{,}8 \cdot 10^{-5}\)</p>
+            <p class="herken">Hoe groter K<sub>b</sub>, hoe sterker de base. Binas tabel 49.</p>
+          </div>
+          <div class="smaak">
+            <h3>Geconjugeerd zuur-basepaar</h3>
+            <p>HA en A<sup>−</sup> (of BH<sup>+</sup> en B) verschillen één H<sup>+</sup>.</p>
+            <p>\(K_\mathrm{z} \cdot K_\mathrm{b} = K_\mathrm{w} = 1{,}0 \cdot 10^{-14}\)</p>
+            <p>\(\mathrm{p}K_\mathrm{z} + \mathrm{p}K_\mathrm{b} = 14{,}00\), met \(\mathrm{p}K = -\log K\)</p>
+            <p class="herken">Een sterk zuur heeft een zwakke geconjugeerde base, en omgekeerd.</p>
+          </div>
+        </div>
+      </section>
+    </details>
 
     <details class="kaart-uitleg" open>
       <summary>Strategiekaart</summary>
