@@ -30,13 +30,27 @@
   function bewaar() { try { localStorage.setItem(OPSLAG, JSON.stringify(opslag)); } catch (e) { /* privémodus */ } }
 
   // ---- keuze van soorten opgaven, per groep ----
+  // Staat niets aan, dan vraagt de kaart om een keuze; bij het herladen staat dan weer alles aan.
   function leesKeuze() {
-    const aan = [...el.kiezer.querySelectorAll('input:checked')].map(i => i.value);
-    if (!aan.length) return false;
+    const aan = [...el.kiezer.querySelectorAll('input[type=checkbox]:checked')].map(i => i.value);
     opslag.aan = aan;
     bewaar();
-    if (!aan.includes(huidig.soort)) nieuweVraag();
+    if (!aan.length) toonLeeg();
+    else if (!huidig || !aan.includes(huidig.soort)) nieuweVraag();
     return true;
+  }
+  function zetAlles(aan) {
+    el.kiezer.querySelectorAll('input[type=checkbox]').forEach(c => { c.checked = aan; });
+    leesKeuze();
+  }
+  {
+    const rij = document.createElement('div');
+    rij.className = 'groep alles';
+    rij.innerHTML = '<span class="groepkop">Alle opgaven</span><div class="chips">' +
+      '<button type="button" class="allesknop" data-aan="1">Alles aan</button>' +
+      '<button type="button" class="allesknop" data-aan="0">Alles uit</button></div>';
+    rij.querySelectorAll('button').forEach(b => b.addEventListener('click', () => zetAlles(b.dataset.aan === '1')));
+    el.kiezer.appendChild(rij);
   }
   const groepen = [...new Set(alleSoorten.map(s => Z.SOORTEN[s].groep))];
   for (const groep of groepen) {
@@ -76,6 +90,22 @@
   let staat = {};
   const recent = [];
   const LETTERS = 'abcdefghijkl';
+
+  function toonLeeg() {
+    huidig = null;
+    stappen = [];
+    staat = { wacht: true };
+    el.soort.textContent = 'Geen opgaven gekozen';
+    el.intro.hidden = true;
+    el.gedaan.innerHTML = '';
+    el.vraag.hidden = false;
+    el.vraag.innerHTML = 'Alle soorten opgaven staan uit. Zet hierboven minstens één soort aan (of kies <b>Alles aan</b>).';
+    for (const k of ['invoerblok', 'keuzes', 'tabel', 'controleer', 'geen', 'hint', 'stapvoorstap', 'toon', 'volgende']) if (el[k]) el[k].hidden = true;
+    el.feedback.className = 'feedback';
+    el.feedback.innerHTML = '';
+    el.uitleg.className = 'uitleg';
+    el.uitleg.innerHTML = '';
+  }
 
   function nieuweVraag() {
     let v;
@@ -222,7 +252,7 @@
   }
 
   function verwerk(antwoord) {
-    if (staat.wacht) return;
+    if (staat.wacht || !huidig) return;
     const s = huidigeStap();
     const r = s.controleer(antwoord);
     if (r.ok) {
@@ -321,6 +351,7 @@
   el.invoer.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
+    if (!huidig) return;
     if (staat.wacht) el.volgende.click(); else verwerk(el.invoer.value);
   });
   el.invoer.addEventListener('input', () => {
