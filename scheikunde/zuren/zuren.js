@@ -411,11 +411,20 @@
     return v;
   }
 
+  // Zwak 2: x volgt uit de pH, dus er hoeft niets verwaarloosd te worden en c0 mag ook klein zijn.
+  // Kleine c0 alleen als x ≥ 1,0·10⁻⁵ M blijft, zodat het waterevenwicht geen rol speelt.
+  // Bij heel zwakke deeltjes (bijv. F⁻) kan dat niet: dan c0 ≥ 0,10 M, zoals bij Zwak 1.
+  const C0_ZWAK2 = [0.0010, 0.0020, 0.0050, 0.010, 0.020, 0.050, 0.10, 0.15, 0.20, 0.25, 0.50];
+  function xZwak2(K) {
+    const kan = C0_ZWAK2.filter(c => losExact(K, c) >= 1e-5);
+    return losExact(K, kies(kan.length ? kan : C0_ZWAK2.filter(c => c >= 0.10)));
+  }
+
   function maakZwakC0Basis() {
     if (Math.random() < 0.6) {
       const z = zwakZuur();
-      const p = ph2(-lg(losBenaderd(z.Kz, kies([0.10, 0.15, 0.20, 0.25, 0.50])))).replace(',', '.') * 1;
-      const x = Math.pow(10, -p), c0 = x * x / z.Kz;
+      const p = ph2(-lg(xZwak2(z.Kz))).replace(',', '.') * 1;
+      const x = Math.pow(10, -p), c0 = x * x / z.Kz + x;
       return {
         stof: z === AZIJN ? { naam: 'azijnzuur', f: 'CH3COOH', M: AZIJN.M } : null, c0,
         soort: 'zwakc0', intro: `Een oplossing van ${z.naam} heeft pH = ${ph2(p)}.${gegevenKz(z)} Bereken de beginconcentratie ${z.naam === 'een zwak zuur HA' ? 'HA' : z.naam}.`,
@@ -424,10 +433,11 @@
           ...kzOpzoeken(z),
           getalStap({ vraag: `Bereken [${H3O}].`, eenheid: 'M', waarde: x, sig: 2, hint: `${F.h10}.`,
             uitwerking: `${tex(`${HT} = 10^{-${TP(p)}}`)} = <b>${sci(x)} M</b> = x` }),
-          getalStap({ vraag: 'Bereken de beginconcentratie c<sub>0</sub>.', eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
-            hint: `Begin met de evenwichtsvoorwaarde ${evwZ(z.ha, z.a)}. In het BOE-schema is [${H3O}] = [${z.a}] = x en [${z.ha}] = c<sub>0</sub> − x. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{z} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{z}}')}.`,
-            uitwerking: `Evenwichtsvoorwaarde: ${evwZ(z.ha, z.a)}<br>${kzTekst(z)}<br>Invullen, x verwaarlozen naast c<sub>0</sub>: ${tex('K_\\mathrm{z} = \\dfrac{x \\cdot x}{c_0 - x} \\approx \\dfrac{x^2}{c_0}')}<br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{z}} = \\dfrac{(${T(x)})^2}{${T(z.Kz, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
-            fouten: [{ waarde: x, msg: `Dit is [${H3O}]. Een zwak zuur is maar voor een klein deel geïoniseerd, dus c<sub>0</sub> is veel groter: c<sub>0</sub> = x² / K<sub>z</sub>.` }] }),
+          getalStap({ vraag: 'Bereken de beginconcentratie c<sub>0</sub>.', eenheid: 'M', waarde: c0, sig: 2, eind: true,
+            hint: `Begin met de evenwichtsvoorwaarde ${evwZ(z.ha, z.a)}. In het BOE-schema is [${H3O}] = [${z.a}] = x en [${z.ha}] = c<sub>0</sub> − x. x ken je al uit de pH, dus je hoeft niets te verwaarlozen: ${tex('K_\\mathrm{z} = \\dfrac{x^2}{c_0 - x}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{z}} + x')}.`,
+            uitwerking: `Evenwichtsvoorwaarde: ${evwZ(z.ha, z.a)}<br>${kzTekst(z)}<br>Invullen (x is bekend, niets verwaarlozen): ${tex('K_\\mathrm{z} = \\dfrac{x \\cdot x}{c_0 - x}')}, dus ${tex('c_0 - x = \\dfrac{x^2}{K_\\mathrm{z}}')}<br>${tex(`c_0 = \\dfrac{(${T(x)})^2}{${T(z.Kz, 2)}} + ${T(x)}`)} = <b>${sci(c0, 2)} M</b>`,
+            fouten: [{ waarde: x, msg: `Dit is [${H3O}]. Een zwak zuur is maar voor een klein deel geïoniseerd, dus c<sub>0</sub> is veel groter: c<sub>0</sub> = x² / K<sub>z</sub> + x.` },
+              { waarde: c0 - x, msg: `Dit is [${z.ha}] in het evenwicht (c<sub>0</sub> − x). Je kent x, dus verwaarloos niets: c<sub>0</sub> = x² / K<sub>z</sub> + x.` }] }),
         ],
       };
     }
@@ -436,8 +446,8 @@
     const b = zb
       ? { stof: zb.zout, deeltje: zb.b, bh: zb.bh, Kb: zb.Kb, Kz: zb.Kz, uitleg: `In ${zb.zout} zit de zwakke base ${zb.b} (${zb.rest} doet niets)` }
       : { stof: 'ammoniak', deeltje: 'NH<sub>3</sub>', bh: 'NH<sub>4</sub><sup>+</sup>', Kb: AMMONIAK.Kb, Kz: AMMONIAK.Kz, uitleg: 'Er zit alleen de zwakke base ammoniak in' };
-    const p = ph2(14 + lg(losBenaderd(b.Kb, kies([0.10, 0.15, 0.20, 0.25, 0.50])))).replace(',', '.') * 1;
-    const poh = 14 - p, x = Math.pow(10, -poh), c0 = x * x / b.Kb;
+    const p = ph2(14 + lg(xZwak2(b.Kb))).replace(',', '.') * 1;
+    const poh = 14 - p, x = Math.pow(10, -poh), c0 = x * x / b.Kb + x;
     return {
       stof: zb ? null : { naam: 'ammoniak', f: 'NH3', M: AMMONIAK.M }, c0,
       soort: 'zwakc0', intro: `Een ${zb ? zb.zout + '-oplossing' : 'ammoniakoplossing'} heeft pH = ${ph2(p)}. Bereken de beginconcentratie ${b.stof}.`,
@@ -446,10 +456,11 @@
         opzoekStap(zb ? 'het ' + zb.ion : 'ammoniak', b.deeltje, 'b', b.Kb, b.Kz),
         phStap({ naam: 'pOH', waarde: poh, hint: F.pOH14, uitwerking: `${tex(`\\mathrm{pOH} = 14{,}00 - ${TP(p)}`)} = <b>${ph2(poh)}</b>` }),
         getalStap({ vraag: `Bereken [${OH}].`, eenheid: 'M', waarde: x, sig: 2, hint: `${F.oh10}.`, uitwerking: `${tex(`${OHT} = 10^{-${TP(poh)}}`)} = <b>${sci(x)} M</b> = x` }),
-        getalStap({ vraag: `Bereken de beginconcentratie ${b.stof}.`, eenheid: 'M', waarde: c0, ook: [x + c0], sig: 2, eind: true,
-          hint: `${b.deeltje} + H<sub>2</sub>O ⇌ ${b.bh} + ${OH}. Begin met de evenwichtsvoorwaarde ${evwB(b.deeltje, b.bh)}. In het BOE-schema is [${b.bh}] = [${OH}] = x. Verwaarloos x naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x^2}{c_0}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{b}}')}.`,
-          uitwerking: `Evenwichtsvoorwaarde: ${evwB(b.deeltje, b.bh)}<br>K<sub>b</sub>(${b.deeltje}) = ${sci(b.Kb, 2)} (Binas tabel 49)<br>Invullen, x verwaarlozen naast c<sub>0</sub>: ${tex('K_\\mathrm{b} = \\dfrac{x \\cdot x}{c_0 - x} \\approx \\dfrac{x^2}{c_0}')}<br>${tex(`c_0 = \\dfrac{x^2}{K_\\mathrm{b}} = \\dfrac{(${T(x)})^2}{${T(b.Kb, 2)}}`)} = <b>${sci(c0, 2)} M</b>`,
-          fouten: [{ waarde: x, msg: `Dit is [${OH}]. Een zwakke base reageert maar voor een klein deel: c<sub>0</sub> = x² / K<sub>b</sub>.` }] }),
+        getalStap({ vraag: `Bereken de beginconcentratie ${b.stof}.`, eenheid: 'M', waarde: c0, sig: 2, eind: true,
+          hint: `${b.deeltje} + H<sub>2</sub>O ⇌ ${b.bh} + ${OH}. Begin met de evenwichtsvoorwaarde ${evwB(b.deeltje, b.bh)}. In het BOE-schema is [${b.bh}] = [${OH}] = x. x ken je al uit de pH, dus je hoeft niets te verwaarlozen: ${tex('K_\\mathrm{b} = \\dfrac{x^2}{c_0 - x}')}, dus ${tex('c_0 = \\dfrac{x^2}{K_\\mathrm{b}} + x')}.`,
+          uitwerking: `Evenwichtsvoorwaarde: ${evwB(b.deeltje, b.bh)}<br>K<sub>b</sub>(${b.deeltje}) = ${sci(b.Kb, 2)} (Binas tabel 49)<br>Invullen (x is bekend, niets verwaarlozen): ${tex('K_\\mathrm{b} = \\dfrac{x \\cdot x}{c_0 - x}')}, dus ${tex('c_0 - x = \\dfrac{x^2}{K_\\mathrm{b}}')}<br>${tex(`c_0 = \\dfrac{(${T(x)})^2}{${T(b.Kb, 2)}} + ${T(x)}`)} = <b>${sci(c0, 2)} M</b>`,
+          fouten: [{ waarde: x, msg: `Dit is [${OH}]. Een zwakke base reageert maar voor een klein deel: c<sub>0</sub> = x² / K<sub>b</sub> + x.` },
+            { waarde: c0 - x, msg: `Dit is [${b.deeltje}] in het evenwicht (c<sub>0</sub> − x). Je kent x, dus verwaarloos niets: c<sub>0</sub> = x² / K<sub>b</sub> + x.` }] }),
       ],
     };
   }

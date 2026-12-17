@@ -154,7 +154,8 @@
             <ol>
               <li>Evenwichtsvoorwaarde:<br>\(K_\mathrm{z} = \dfrac{[\mathrm{H_3O^+}] \cdot [\mathrm{Z^-}]}{[\mathrm{HZ}]}\)<br>(base: \(K_\mathrm{b} = \dfrac{[\mathrm{HB^+}] \cdot [\mathrm{OH^-}]}{[\mathrm{B}]}\))</li>
               <li>Uit de pH: \(x = [\mathrm{H_3O^+}] = 10^{-\mathrm{pH}}\) (of via de pOH \([\mathrm{OH^-}]\)).</li>
-              <li>BOE-schema: \([\mathrm{Z^-}] = x\) en \([\mathrm{HZ}] = c_0 - x \approx c_0\). Invullen: \(K_\mathrm{z} = \dfrac{x^2}{c_0}\), dus \(c_0 = \dfrac{x^2}{K_\mathrm{z}}\).</li>
+              <li>BOE-schema: \([\mathrm{Z^-}] = x\) en \([\mathrm{HZ}] = c_0 - x\). Invullen: \(K_\mathrm{z} = \dfrac{x^2}{c_0 - x}\).</li>
+              <li>x ken je al, dus niets verwaarlozen: \(c_0 - x = \dfrac{x^2}{K_\mathrm{z}}\), dus \(c_0 = \dfrac{x^2}{K_\mathrm{z}} + x\).</li>
               <li>Eventueel verder: \(n = c_0 \cdot V\) en \(m = n \cdot M\).</li>
             </ol>
           </div>
@@ -251,7 +252,7 @@
   <script>window.ALLEEN_REKENHULP = true;</script>
   <script src="../zouten/zouten.js?v=20261214p"></script>
   <script src="../zouten/rekenen.js?v=20261214p"></script>
-  <script src="zuren.js?v=20261216c"></script>
+  <script src="zuren.js?v=20261216e"></script>
   <script src="reacties.js?v=20261216a"></script>
   <script src="../zouten/app.js?v=20261216b"></script>
 </body>
