@@ -586,7 +586,7 @@
         const v = ruw !== null && Math.abs(ruw) >= 1000 ? ruw / 1e5 : ruw;
         inp.classList.remove('fout');
         if (v === null) { inp.classList.add('fout'); return { ok: false, msg: 'Vul ΔE in.' }; }
-        if (Math.abs(ruw) < 1000 && dicht(v, c.dE)) { inp.classList.add('fout'); return { ok: false, msg: `Het getal klopt, maar dit is je eindantwoord: neem de 10<sup>5</sup> op. ΔE = ${T5(c.dE, true)} J/mol (typ bijvoorbeeld ${fmt(c.dE).replace('−', '-')}e5).` }; }
+        if (Math.abs(ruw) < 1000 && dicht(v, c.dE)) { inp.classList.add('fout'); return { ok: false, msg: `Het getal klopt, maar dit is je eindantwoord: neem de 10<sup>5</sup> op. ΔE = ${T5(c.dE, true)} J/mol (typ bijvoorbeeld ${fmt(c.dE).replace('−', '-')}*10^5; dat wordt vanzelf ·10⁵).` }; }
         if (!dicht(v, c.dE)) {
           inp.classList.add('fout');
           if (dicht(v, -c.dE)) return { ok: false, msg: 'Let op het teken. ΔE = E(verbreken) + E(vormen), met verbreken positief en vormen negatief.' };
@@ -786,6 +786,20 @@
     d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     d.querySelector('button').focus({ preventScroll: true });
   }
+
+  // Tijdens het typen: * wordt · en ^5 wordt ⁵, zodat een antwoord als −8,26·10⁵ er netjes staat.
+  const SUPER = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻', '+': '⁺' };
+  kaart.addEventListener('input', e => {
+    const inp = e.target;
+    if (inp.tagName !== 'INPUT' || inp.classList.contains('aantal')) return;
+    const oud = inp.value;
+    const nieuw = oud.replace(/\s*[*×xX]\s*10/g, '·10').replace(/\^([-−+]?\d+)/g, (m, x) => [...x].map(c => SUPER[c]).join(''));
+    if (nieuw !== oud) {
+      const eind = inp.selectionStart === oud.length;
+      inp.value = nieuw;
+      if (eind) inp.setSelectionRange(nieuw.length, nieuw.length);
+    }
+  }, true);
 
   $('#reset').onclick = () => { opslag.af = 0; opslag.zelf = 0; bewaar(); toonScore(); };
   $('#nieuw').onclick = nieuweOpgave;
