@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reactiewarmte met bindingsenergieën – Scheikunde</title>
+  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../zouten/oefen.css?v=20261216b">
+  <style>
+    .stappen { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .75rem; margin: .75rem 0 0; }
+    .stapkaart { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: .8rem 1rem; color: var(--text); font-size: .92rem; }
+    .stapkaart h3 { margin: 0 0 .3rem; font-size: 1rem; }
+    .stapkaart p { margin: .2rem 0; }
+    details.kaart-uitleg { margin: 0 0 1.25rem; }
+    details.kaart-uitleg summary { font-weight: 600; }
+
+    .vgl { font-size: 1.25rem; margin: .3rem 0 .5rem; }
+    .fase { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
+    .fase h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+    .fase .nr { color: var(--accent); margin-right: .3rem; }
+    .fasetekst { margin: .2rem 0 .6rem; color: var(--muted); }
+    .fase.klaar h3::after { content: " ✓"; color: var(--ok); }
+
+    .molrij { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .6rem 0; }
+    .molnaam { min-width: 9rem; }
+    .formule { color: var(--muted); }
+    .optie { background: var(--bg); border: 2px solid var(--border); border-radius: 8px; padding: .35rem .6rem; color: var(--text); }
+    .optie.gekozen { border-color: var(--accent); }
+    .optie.fout { border-color: var(--fout); }
+    .optie:disabled { cursor: default; opacity: 1; }
+    svg.mol { display: block; color: var(--text); }
+
+    .structblok { margin: 1rem 0 0; padding: .75rem 1rem; background: var(--bg); border-radius: 8px; }
+    .structblok .kop { font-weight: 600; font-size: .85rem; color: var(--muted); }
+    .structvgl { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin-top: .4rem; }
+    .sterm { display: inline-flex; align-items: center; gap: .3rem; }
+    .coef { font-size: 1.3rem; font-weight: 600; }
+    .steken { font-size: 1.4rem; }
+
+    .bindtabel select { font: inherit; padding: .35rem .4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+    .bindtabel select.fout { outline: 2px solid var(--fout); }
+    .bindtabel input.aantal { width: 4.5rem; }
+    .bindtabel input.waarde, .bindtabel input.rijtot { width: 6.5rem; }
+    .bindtabel td, .bindtabel th { min-width: 0 !important; }
+    .bindtabel .weg { padding: .2rem .6rem; }
+    .plus { margin-top: .3rem; font-size: .9rem; }
+    .totaalrij { margin: .7rem 0 0; }
+    .totaalrij input, input.kort { width: 8rem; font: inherit; padding: .35rem .5rem; text-align: center; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+    input.fout { outline: 2px solid var(--fout); border-color: transparent; }
+    .keuzes.rij { flex-direction: row; margin-top: .7rem; }
+    .keuzes.rij button { min-width: 8rem; text-align: center; }
+    .keuzes button.gekozen { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .diagram svg { width: 100%; height: auto; display: block; color: var(--text); touch-action: none; user-select: none; }
+    .niveaus { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: .5rem; }
+    .niveau { display: grid; gap: .3rem; font-size: .92rem; }
+    .niveau .nkop { font-weight: 600; }
+    .niveau select { font: inherit; padding: .3rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); max-width: 100%; }
+    .niveau select.fout { outline: 2px solid var(--fout); }
+    .niveau input { width: 6rem; font: inherit; padding: .3rem .4rem; text-align: center; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+    .niveau .nul { color: var(--muted); }
+    @media (max-width: 600px) { .niveaus { grid-template-columns: 1fr; } }
+
+    .einde { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .bovenknoppen { display: flex; justify-content: flex-end; margin: -.5rem 0 .5rem; }
+  </style>
+</head>
+<body class="ok-kleur">
+  <main>
+    <a class="terug" href="../index.html">← Scheikunde</a>
+    <h1>Reactiewarmte met bindingsenergieën</h1>
+    <p class="intro">vwo 4 · Bij een reactie worden eerst alle bindingen in de beginstoffen verbroken: dat kost energie. Daarna worden uit de losse atomen de bindingen van de reactieproducten gevormd: daarbij komt energie vrij. Het verschil is de reactiewarmte ΔE. Houd Binas tabel 58 bij de hand.</p>
+
+    <details class="kaart-uitleg" open>
+      <summary>Strategiekaart</summary>
+      <div class="stappen">
+        <div class="stapkaart"><h3>1 · Structuurformules</h3><p>Schrijf de reactievergelijking in structuurformules. Controleer per atoom het aantal bindingen: H, F, Cl, Br, I: 1; O: 2; N: 3; C: 4.</p></div>
+        <div class="stapkaart"><h3>2 · Verbreken (voor de pijl)</h3><p>Bekijk welke bindingen je allemaal moet breken (beginstoffen, mét coëfficiënten). Zoek de waarden op in Binas 58, reken per binding de energie uit (aantal × waarde) en tel op. Verbreken kost energie: <b>positief</b>.</p></div>
+        <div class="stapkaart"><h3>3 · Vormen (na de pijl)</h3><p>Bekijk welke bindingen je allemaal moet vormen (reactieproducten). Reken per binding de energie uit en tel op. Bij vormen komt energie vrij: <b>negatief</b>, zoals in Binas.</p></div>
+        <div class="stapkaart"><h3>4 · ΔE</h3><p>Tel de twee totalen bij elkaar op: ΔE = E(verbreken) + E(vormen). Negatief: exotherm. Positief: endotherm.</p></div>
+        <div class="stapkaart"><h3>5 · Energiediagram</h3><p>Beginstoffen → (omhoog, verbreken) → losse atomen → (omlaag, vormen) → reactieproducten. ΔE is het verschil tussen beginstoffen en reactieproducten.</p></div>
+      </div>
+    </details>
+
+    <div class="kiezer" id="kiezer" role="group" aria-label="Soorten opgaven"></div>
+
+    <section class="kaart" aria-live="polite">
+      <div class="bovenknoppen"><button type="button" id="nieuw">Andere reactie</button></div>
+      <div id="opgave"></div>
+    </section>
+
+    <div class="score">
+      <span id="score"></span>
+      <button type="button" id="reset">Score wissen</button>
+    </div>
+
+    <details>
+      <summary>Hoe vul ik het in?</summary>
+      <ul>
+        <li>Waarden zijn in 10<sup>5</sup> J/mol, zoals in Binas tabel 58: typ dus <code>4,98</code>, niet <code>498000</code>.</li>
+        <li>Getallen mogen met een komma of een punt. Een plusteken hoeft niet, een minteken wel.</li>
+        <li>Komt dezelfde binding in twee stoffen voor, dan mag je ze in één rij samen tellen of in twee rijen.</li>
+        <li>Voor sommige bindingen staan meerdere regels in Binas, bijvoorbeeld H–O in water en H–O in een alcohol, of C=O in CO<sub>2</sub>. Kies de regel die bij het molecuul hoort.</li>
+        <li>Energiediagram: sleep een niveau met de muis of je vinger, of typ de hoogte. Op schaal betekent: ongeveer op de goede hoogte.</li>
+      </ul>
+    </details>
+
+    <footer>Zie je een fout in een opgave? Laat het je docent weten.</footer>
+  </main>
+
+  <script src="reactiewarmte.js?v=20261217a"></script>
+</body>
+</html>
