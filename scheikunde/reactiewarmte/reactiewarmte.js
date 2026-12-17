@@ -56,6 +56,8 @@
       bindingen: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [0, 4, 1], [0, 5, 1], [0, 6, 1], [1, 7, 1], [1, 8, 1]] },
     C4H10: { naam: '2-methylpropaan', atomen: [['C', 1, 1], ['C', 2, 1], ['C', 3, 1], ['C', 2, 2], ['H', 0, 1], ['H', 1, 0], ['H', 1, 2], ['H', 2, 0], ['H', 4, 1], ['H', 3, 0], ['H', 3, 2], ['H', 1.3, 2.7], ['H', 2, 3], ['H', 2.7, 2.7]],
       bindingen: [[0, 1, 1], [1, 2, 1], [1, 3, 1], [0, 4, 1], [0, 5, 1], [0, 6, 1], [1, 7, 1], [2, 8, 1], [2, 9, 1], [2, 10, 1], [3, 11, 1], [3, 12, 1], [3, 13, 1]] },
+    C4H8: { naam: '2-methylpropeen', atomen: [['C', 1, 1], ['C', 2, 1], ['C', 3, 1], ['C', 2, 2], ['H', 0.3, 0.35], ['H', 0.3, 1.65], ['H', 4, 1], ['H', 3, 0], ['H', 3, 2], ['H', 1.3, 2.7], ['H', 2, 3], ['H', 2.7, 2.7]],
+      bindingen: [[0, 1, 2], [1, 2, 1], [1, 3, 1], [0, 4, 1], [0, 5, 1], [2, 6, 1], [2, 7, 1], [2, 8, 1], [3, 9, 1], [3, 10, 1], [3, 11, 1]] },
     C3H6: { naam: 'propeen', atomen: [['C', 1, 1], ['C', 2, 1], ['C', 3, 1], ['H', 0.3, 0.35], ['H', 0.3, 1.65], ['H', 2, 0], ['H', 4, 1], ['H', 3, 0], ['H', 3, 2]],
       bindingen: [[0, 1, 2], [1, 2, 1], [0, 3, 1], [0, 4, 1], [1, 5, 1], [2, 6, 1], [2, 7, 1], [2, 8, 1]] },
     C3H7OH: { naam: 'propaan-2-ol', atomen: [['C', 1, 1], ['C', 2, 1], ['C', 3, 1], ['O', 2, 2], ['H', 2, 3], ['H', 0, 1], ['H', 1, 0], ['H', 1, 2], ['H', 2, 0], ['H', 4, 1], ['H', 3, 0], ['H', 3, 2]],
@@ -101,18 +103,10 @@
   // ---------------------------------------------------------------------------
   const REACTIES = [
     { soort: 'verbranding', naam: 'de volledige verbranding van methaan', links: [[1, 'CH4'], [2, 'O2']], rechts: [[1, 'CO2'], [2, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van ethaan', links: [[2, 'C2H6'], [7, 'O2']], rechts: [[4, 'CO2'], [6, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van propaan', links: [[1, 'C3H8'], [5, 'O2']], rechts: [[3, 'CO2'], [4, 'H2O']] },
     { soort: 'verbranding', naam: 'de volledige verbranding van etheen', links: [[1, 'C2H4'], [3, 'O2']], rechts: [[2, 'CO2'], [2, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van ethyn', links: [[2, 'C2H2'], [5, 'O2']], rechts: [[4, 'CO2'], [2, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van methanol', links: [[2, 'CH3OH'], [3, 'O2']], rechts: [[2, 'CO2'], [4, 'H2O']] },
     { soort: 'verbranding', naam: 'de volledige verbranding van ethanol', links: [[1, 'C2H5OH'], [3, 'O2']], rechts: [[2, 'CO2'], [3, 'H2O']] },
     { soort: 'verbranding', naam: 'de volledige verbranding van methanal', links: [[1, 'CH2O'], [1, 'O2']], rechts: [[1, 'CO2'], [1, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van 2-methylpropaan', links: [[2, 'C4H10'], [13, 'O2']], rechts: [[8, 'CO2'], [10, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van propeen', links: [[2, 'C3H6'], [9, 'O2']], rechts: [[6, 'CO2'], [6, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van propaan-2-ol', links: [[2, 'C3H7OH'], [9, 'O2']], rechts: [[6, 'CO2'], [8, 'H2O']] },
     { soort: 'verbranding', naam: 'de volledige verbranding van ethaanzuur', links: [[1, 'CH3COOH'], [2, 'O2']], rechts: [[2, 'CO2'], [2, 'H2O']] },
-    { soort: 'verbranding', naam: 'de volledige verbranding van methaanamine (er ontstaat ook stikstof)', links: [[4, 'CH3NH2'], [9, 'O2']], rechts: [[4, 'CO2'], [10, 'H2O'], [2, 'N2']] },
     { soort: 'verbranding', naam: 'de verbranding van waterstof', links: [[2, 'H2'], [1, 'O2']], rechts: [[2, 'H2O']] },
     { soort: 'vorming', naam: 'de vorming van waterstofchloride uit de elementen', links: [[1, 'H2'], [1, 'Cl2']], rechts: [[2, 'HCl']] },
     { soort: 'vorming', naam: 'de vorming van waterstofbromide uit de elementen', links: [[1, 'H2'], [1, 'Br2']], rechts: [[2, 'HBr']] },
@@ -127,9 +121,12 @@
     { soort: 'organisch', naam: 'de reactie van etheen met waterstofchloride', links: [[1, 'C2H4'], [1, 'HCl']], rechts: [[1, 'C2H5Cl']] },
     { soort: 'organisch', naam: 'de reactie van propeen met waterstof', links: [[1, 'C3H6'], [1, 'H2']], rechts: [[1, 'C3H8']] },
     { soort: 'organisch', naam: 'de reactie van propeen met water tot propaan-2-ol', links: [[1, 'C3H6'], [1, 'H2O']], rechts: [[1, 'C3H7OH']] },
+    { soort: 'organisch', naam: 'de vorming van methaanamine uit methanol en ammoniak', links: [[1, 'CH3OH'], [1, 'NH3']], rechts: [[1, 'CH3NH2'], [1, 'H2O']] },
     { soort: 'organisch', naam: 'de reactie van methaan met chloor', links: [[1, 'CH4'], [1, 'Cl2']], rechts: [[1, 'CH3Cl'], [1, 'HCl']] },
     { soort: 'organisch', naam: 'het kraken van ethaan tot etheen en waterstof', links: [[1, 'C2H6']], rechts: [[1, 'C2H4'], [1, 'H2']] },
   ];
+  // Niet te veel tellen: hoogstens zoveel bindingen per reactie (verbreken + vormen samen).
+  const MAX_BINDINGEN = 21;
   const SOORTEN = [
     { id: 'verbranding', naam: 'Verbrandingen' },
     { id: 'vorming', naam: 'Vormen en ontleden' },
@@ -793,7 +790,8 @@
   for (const r of REACTIES) {
     const a = atomenTellen(r.links, true), b = atomenTellen(r.rechts, true);
     if (JSON.stringify(atomenTekst(a)) !== JSON.stringify(atomenTekst(b))) console.error('Niet kloppend:', r.naam);
-    bereken(r);
+    const c = bereken(r), tel = m => [...m.values()].reduce((s, e) => s + e.n, 0);
+    if (tel(c.breek) + tel(c.vorm) > MAX_BINDINGEN) console.error('Te veel bindingen:', r.naam);
   }
 
   kiezer(); toonScore(); nieuweOpgave();
