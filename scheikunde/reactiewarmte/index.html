@@ -45,7 +45,7 @@
     .bindtabel .weg { padding: .2rem .6rem; }
     .plus { margin-top: .3rem; font-size: .9rem; }
     .totaalrij { margin: .7rem 0 0; }
-    .totaalrij input, input.kort { width: 8rem; font: inherit; padding: .35rem .5rem; text-align: center; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+    .totaalrij input, input.kort { width: 11rem; font: inherit; padding: .35rem .5rem; text-align: center; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
     input.fout { outline: 2px solid var(--fout); border-color: transparent; }
     .keuzes.rij { flex-direction: row; margin-top: .7rem; }
     .keuzes.rij button { min-width: 8rem; text-align: center; }
@@ -77,6 +77,7 @@
         <div class="stapkaart"><h3>1 · Structuurformules</h3><p>Schrijf de reactievergelijking in structuurformules. Controleer per atoom het aantal bindingen: H, F, Cl, Br, I: 1; O: 2; N: 3; C: 4.</p></div>
         <div class="stapkaart"><h3>2 · Verbreken (voor de pijl)</h3><p>Bekijk welke bindingen je allemaal moet breken (beginstoffen, mét coëfficiënten). Zoek de waarden op in Binas 58, reken per binding de energie uit (aantal × waarde) en tel op. Verbreken kost energie: <b>positief</b>.</p></div>
         <div class="stapkaart"><h3>3 · Vormen (na de pijl)</h3><p>Bekijk welke bindingen je allemaal moet vormen (reactieproducten). Reken per binding de energie uit en tel op. Bij vormen komt energie vrij: <b>negatief</b>, zoals in Binas.</p></div>
+        <div class="stapkaart"><h3>Of snel: netto</h3><p>Vergelijk links en rechts. Bindingen die links en rechts even vaak voorkomen, blijven bestaan: die sla je over. Alleen wat verdwijnt breek je, alleen wat erbij komt vorm je. ΔE is hetzelfde.</p></div>
         <div class="stapkaart"><h3>4 · ΔE</h3><p>Tel de twee totalen bij elkaar op: ΔE = E(verbreken) + E(vormen). Negatief: exotherm. Positief: endotherm.</p></div>
         <div class="stapkaart"><h3>5 · Energiediagram</h3><p>Beginstoffen → (omhoog, verbreken) → losse atomen → (omlaag, vormen) → reactieproducten. ΔE is het verschil tussen beginstoffen en reactieproducten.</p></div>
       </div>
@@ -97,7 +98,8 @@
     <details>
       <summary>Hoe vul ik het in?</summary>
       <ul>
-        <li>Waarden zijn in 10<sup>5</sup> J/mol, zoals in Binas tabel 58: typ dus <code>4,98</code>, niet <code>498000</code>.</li>
+        <li>In de tabellen en het diagram reken je in 10<sup>5</sup> J/mol, zoals in Binas tabel 58: de 10<sup>5</sup> mag je daar weglaten (<code>4,98</code>), maar <code>4,98e5</code> mag ook.</li>
+        <li>In je eindantwoord (ΔE) moet de 10<sup>5</sup> er wel in: typ <code>-8,26e5</code> of <code>-8,26*10^5</code> (in J/mol).</li>
         <li>Getallen mogen met een komma of een punt. Een plusteken hoeft niet, een minteken wel.</li>
         <li>Komt dezelfde binding in twee stoffen voor, dan mag je ze in één rij samen tellen of in twee rijen.</li>
         <li>Voor sommige bindingen staan meerdere regels in Binas, bijvoorbeeld H–O in water en H–O in een alcohol, of C=O in CO<sub>2</sub>. Kies de regel die bij het molecuul hoort.</li>
@@ -108,6 +110,6 @@
     <footer>Zie je een fout in een opgave? Laat het je docent weten.</footer>
   </main>
 
-  <script src="reactiewarmte.js?v=20261217a"></script>
+  <script src="reactiewarmte.js?v=20261217c"></script>
 </body>
 </html>

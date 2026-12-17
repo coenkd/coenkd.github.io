@@ -135,6 +135,10 @@
     { id: 'vorming', naam: 'Vormen en ontleden' },
     { id: 'organisch', naam: 'Additie en kraken' },
   ];
+  const METHODEN = [
+    { id: 'alles', naam: 'Alle bindingen breken en vormen' },
+    { id: 'netto', naam: 'Snel: alleen wat netto verandert' },
+  ];
   const STAPPEN = [
     { id: 'structuur', naam: 'Structuurformules kiezen' },
     { id: 'diagram', naam: 'Energiediagram tekenen' },
@@ -149,11 +153,17 @@
     const s = String(Math.abs(v)).replace('.', ',');
     return (v < 0 ? '−' : plus && v > 0 ? '+' : '') + s;
   }
+  // Getal lezen; machten van 10 mogen: 4,98e5, 4,98·10^5, 4,98*10^5, 4,98 x 10⁵.
+  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
   function lees(s) {
-    s = String(s || '').trim().replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.');
-    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    s = String(s || '').trim().replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.')
+      .replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g, (m, e) => '10^' + [...e].map(c => SUP[c]).join(''))
+      .replace(/(\d)[*·x×]10\^/g, '$1e').replace(/[Jj]\/?mol$|J$/, '');
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return null;
     return parseFloat(s);
   }
+  // Tussenwaarden in 10^5 J/mol: de 10^5 mag weggelaten worden, maar mag ook.
+  const lees5 = s => { const v = lees(s); return v !== null && Math.abs(v) >= 1000 ? v / 1e5 : v; };
   const SUB = '₀₁₂₃₄₅₆₇₈₉';
   const fH = f => f.replace(/(\d+)/g, '<sub>$1</sub>');
   const fU = f => f.replace(/\d/g, d => SUB[d]);
@@ -222,7 +232,7 @@
   // ---------------------------------------------------------------------------
   // Berekening per reactie
   // ---------------------------------------------------------------------------
-  function bereken(r) {
+  function bereken(r, netto) {
     const zijde = t => {
       const m = new Map();
       for (const [c, f] of t) {
@@ -234,10 +244,21 @@
       }
       return m;
     };
-    const breek = zijde(r.links), vorm = zijde(r.rechts);
+    const alleL = zijde(r.links), alleR = zijde(r.rechts);
+    let breek = alleL, vorm = alleR;
+    if (netto) {
+      // Netto: per regel van Binas het verschil tussen links en rechts.
+      breek = new Map(); vorm = new Map();
+      for (const k of new Set([...alleL.keys(), ...alleR.keys()])) {
+        const l = alleL.get(k), rr = alleR.get(k), d = (l ? l.n : 0) - (rr ? rr.n : 0);
+        if (d > 0) breek.set(k, { ...l, n: d, alle: l.n, ander: rr ? rr.n : 0 });
+        if (d < 0) vorm.set(k, { ...rr, n: -d, alle: rr.n, ander: l ? l.n : 0 });
+      }
+    }
+    breek.alle = alleL; vorm.alle = alleR;
     const som = m => r3([...m].reduce((s, [k, e]) => s + e.n * Math.abs(E[k]), 0));
     const Eb = som(breek), Ev = -som(vorm);
-    return { breek, vorm, Eb, Ev, dE: r3(Eb + Ev) };
+    return { breek, vorm, Eb, Ev, dE: r3(Eb + Ev), netto: !!netto };
   }
 
   // ---------------------------------------------------------------------------
@@ -264,7 +285,7 @@
     $('#kiezer').addEventListener('change', e => {
       const id = e.target.dataset.id;
       opslag.aan[id] = e.target.checked;
-      if (SOORTEN.every(s => !opslag.aan[s.id])) { opslag.aan[id] = true; e.target.checked = true; }
+      for (const g of [SOORTEN]) if (g.some(x => x.id === id) && g.every(x => !opslag.aan[x.id])) { opslag.aan[id] = true; e.target.checked = true; }
       bewaar();
       nieuweOpgave();
     });
@@ -321,13 +342,33 @@
     const pool = REACTIES.filter(r => opslag.aan[r.soort] && r !== vorige);
     const r = kies(pool.length ? pool : REACTIES);
     vorige = r;
-    st = { r, c: bereken(r), uitwerking: false, nr: 0 };
+    st = { r, c: bereken(r, false), uitwerking: false, nr: 0, netto: false };
     kaart.innerHTML = `<div class="soort">${SOORTEN.find(s => s.id === r.soort).naam}</div>
       <div class="intro-opgave">Bereken met bindingsenergieën (Binas tabel 58) de reactiewarmte ΔE van ${r.naam}${opslag.aan.diagram ? ' en teken het energiediagram' : ''}. Alle stoffen zijn gasvormig.</div>
       <p class="vgl">${vglHTML(r)}</p>`;
-    if (opslag.aan.structuur) faseStructuur(); else { toonStructuurVgl(); faseBreken(); }
+    if (opslag.aan.structuur) faseStructuur(); else { toonStructuurVgl(); kiesMethode(); }
   }
   const volgendNr = () => ++st.nr;
+
+  // De leerling kiest zelf de rekenstrategie; beide leveren dezelfde ΔE.
+  function kiesMethode() {
+    const d = document.createElement('section');
+    d.className = 'fase methodekeuze';
+    d.innerHTML = `<h3>Hoe ga je rekenen?</h3>
+      <p class="fasetekst">Kies je rekenstrategie. Allebei goed: ΔE komt hetzelfde uit.</p>
+      <div class="keuzes rij">${METHODEN.map(m => `<button type="button" data-m="${m.id}">${m.naam}</button>`).join('')}</div>`;
+    d.querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        st.netto = b.dataset.m === 'netto';
+        st.c = bereken(st.r, st.netto);
+        b.classList.add('gekozen');
+        d.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        faseBreken();
+      };
+    });
+    kaart.append(d);
+    d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 
   function toonStructuurVgl() {
     const d = document.createElement('div');
@@ -360,7 +401,7 @@
         for (const x of rijen) { x.opties.forEach(b => b.classList.remove('gekozen', 'fout')); x.opties[x.goed].classList.add('gekozen'); }
         return 'De juiste structuurformules zijn gemarkeerd. Controleer bij elk atoom het aantal bindingen: H 1, O 2, N 3, C 4, halogenen 1.';
       },
-      klaar() { toonStructuurVgl(); faseBreken(); },
+      klaar() { toonStructuurVgl(); kiesMethode(); },
     });
     for (const m of mols) {
       const varianten = schud([m.bindingen, ...afleiders(m)]);
@@ -428,7 +469,7 @@
       const n = lees(r.aantal);
       if (!(n > 0 && Number.isInteger(n))) { msgs.push(`Vul bij ${r.key} het aantal bindingen in (een heel getal).`); ia.classList.add('fout'); }
       else som.set(r.key, (som.get(r.key) || 0) + n);
-      const v = lees(r.waarde), goed = teken * Math.abs(E[r.key]);
+      const v = lees5(r.waarde), goed = teken * Math.abs(E[r.key]);
       if (v === null) { msgs.push(`Vul bij ${r.key} de energie per binding in (Binas tabel 58).`); iw.classList.add('fout'); }
       else if (dicht(v, goed, 0.006)) { /* goed */ }
       else if (dicht(v, -goed, 0.006)) {
@@ -437,7 +478,7 @@
         iw.classList.add('fout');
       } else { msgs.push(`Bij ${r.key}: zoek de energie per binding nog eens op in Binas tabel 58.`); iw.classList.add('fout'); }
       // Per rij: aantal × energie per binding (gecontroleerd met de eigen getallen van de leerling).
-      const it = r.tr.querySelector('.rijtot'), rt = lees(r.rijtot);
+      const it = r.tr.querySelector('.rijtot'), rt = lees5(r.rijtot);
       if (rt === null) { msgs.push(`Reken bij ${r.key} uit: aantal × energie per binding.`); it.classList.add('fout'); }
       else if (n > 0 && v !== null && !dicht(rt, n * v)) {
         msgs.push(dicht(rt, -n * v) ? `Bij ${r.key}: let op het teken van aantal × energie.` : `Bij ${r.key}: aantal × energie per binding klopt nog niet.`);
@@ -451,6 +492,8 @@
         const alt = [...som.keys()].find(s => !exp.has(s) && basis(s) === basis(k));
         if (alt) msgs.push(`Bij ${alt}: in Binas staan meerdere regels voor ${basis(k)}. Welke hoort bij ${e.mols.map(x => MOL[x.f].naam).join(' en ')}?`);
         else mist++;
+      } else if (som.get(k) !== e.n && e.alle !== undefined && som.get(k) === e.alle) {
+        msgs.push(`Bij ${k}: ${e.ander} van deze bindingen ${e.ander === 1 ? 'zit' : 'zitten'} ook ${teken > 0 ? 'rechts' : 'links'} van de pijl en ${e.ander === 1 ? 'blijft' : 'blijven'} bestaan. Tel alleen het verschil.`);
       } else if (som.get(k) !== e.n) {
         const mols = e.mols.map(x => MOL[x.f].naam).join(' en ');
         msgs.push(som.get(k) === e.zonder && e.zonder !== e.n
@@ -459,11 +502,15 @@
       }
     }
     for (const k of som.keys()) {
-      if (!exp.has(k) && ![...exp.keys()].some(s => basis(s) === basis(k))) msgs.push(`De binding ${k} zit niet ${zijde}.`);
+      if (exp.has(k) || [...exp.keys()].some(s => basis(s) === basis(k))) continue;
+      const andere = teken > 0 ? st.c.vorm : st.c.breek;
+      if (st.netto && andere.has(k)) msgs.push(`${k} komt ${teken > 0 ? 'rechts' : 'links'} van de pijl vaker voor: die wordt netto ${teken > 0 ? 'gevormd, niet verbroken' : 'verbroken, niet gevormd'}.`);
+      else if (st.netto && exp.alle.has(k)) msgs.push(`${k} zit links en rechts van de pijl even vaak en blijft dus bestaan. Die hoef je niet te ${teken > 0 ? 'verbreken' : 'vormen'}.`);
+      else msgs.push(`De binding ${k} zit niet ${zijde}.`);
     }
     if (mist) msgs.push(`Je mist nog ${mist === 1 ? 'een soort binding' : mist + ' soorten bindingen'}. Kijk ${zijde}.`);
     if (msgs.length) return { ok: false, msg: [...new Set(msgs)] };
-    const it = t.totaal(), tv = lees(it.value);
+    const it = t.totaal(), tv = lees5(it.value);
     if (tv === null) { it.classList.add('fout'); return { ok: false, msg: 'De tabel klopt. Tel nu de laatste kolom op: dat is het totaal.' }; }
     if (dicht(tv, T)) return { ok: true };
     it.classList.add('fout');
@@ -471,7 +518,19 @@
     return { ok: false, msg: 'De tabel klopt, maar het totaal nog niet. Tel de getallen in de laatste kolom op.' };
   }
 
+  function uitwerkingNetto(r, exp, teken, T) {
+    const c = st.c, L = c.breek.alle, R = c.vorm.alle;
+    const tel = m => [...m].map(([k, e]) => `${e.n} × ${k}`).join(', ');
+    const rijen = [...exp].map(([k, e]) => `<li>${e.n} × ${k} (${e.alle} ${teken > 0 ? 'links' : 'rechts'}, ${e.ander} ${teken > 0 ? 'rechts' : 'links'}): ${e.n} × ${fmt(teken * Math.abs(E[k]), true)} = ${fmt(teken * e.n * Math.abs(E[k]), true)}</li>`).join('');
+    const blijft = [...L].filter(([k]) => R.has(k)).map(([k, e]) => `${Math.min(e.n, R.get(k).n)} × ${k}`);
+    return `<p>Links van de pijl: ${tel(L)}.<br>Rechts van de pijl: ${tel(R)}.</p>
+      ${blijft.length ? `<p>Deze bindingen blijven bestaan: ${blijft.join(', ')}. Die tel je niet mee.</p>` : '<p>Er blijft geen enkele binding bestaan: netto worden alle bindingen verbroken en gevormd.</p>'}
+      <p>Netto ${teken > 0 ? 'verbroken (positief)' : 'gevormd (negatief)'}:</p><ul>${rijen}</ul>
+      <p>Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <b>${fmt(T, true)} · 10<sup>5</sup> J/mol</b></p>`;
+  }
+
   function uitwerkingTabel(r, exp, teken, T) {
+    if (st.netto) return uitwerkingNetto(r, exp, teken, T);
     const t = teken > 0 ? r.links : r.rechts;
     const perMol = t.map(([c, f]) => {
       const b = [...bindingenVan(MOL[f])].map(([k, n]) => `${n} × ${k}`).join(', ');
@@ -486,9 +545,10 @@
     const { c } = st;
     let t;
     const inh = maakFase({
-      nr: volgendNr(), titel: 'Bindingen verbreken (voor de pijl)',
-      tekst: 'Bekijk welke bindingen je allemaal moet breken: alle bindingen in de beginstoffen. Vul per soort binding het aantal in (met de coëfficiënten) en de waarde uit Binas tabel 58, reken per rij de energie uit en tel op. Verbreken kost energie.',
-      hint: 'Kijk alleen links van de pijl. Tel per molecuul de streepjes van elke soort binding en vermenigvuldig met de coëfficiënt. Binas geeft negatieve waarden: die gelden voor het <i>vormen</i>. Verbreken kost energie, dus de waarde wordt positief. Let op: voor sommige bindingen staan meerdere regels in Binas (bijvoorbeeld H–O in water of in een alcohol). Voor de O–H in een carbonzuur gebruik je H–O (alcohol), voor N–H in een amine de regel N–H (amine).',
+      nr: volgendNr(), titel: st.netto ? 'Bindingen die netto verbroken worden' : 'Bindingen verbreken (voor de pijl)',
+      tekst: st.netto ? 'Vergelijk links en rechts van de pijl. Welke bindingen zijn er na de reactie niet meer (of minder)? Alleen die worden netto verbroken. Vul het aantal en de waarde uit Binas tabel 58 in, reken per rij de energie uit en tel op. Verbreken kost energie.'
+        : 'Bekijk welke bindingen je allemaal moet breken: alle bindingen in de beginstoffen. Vul per soort binding het aantal in (met de coëfficiënten) en de waarde uit Binas tabel 58, reken per rij de energie uit en tel op. Verbreken kost energie.',
+      hint: st.netto ? 'Tel per soort binding hoe vaak hij links en hoe vaak rechts van de pijl voorkomt (mét coëfficiënten). Is het links vaker, dan wordt het verschil netto verbroken. Bindingen die links en rechts even vaak voorkomen, blijven bestaan: die tel je niet mee. Let op: een H–O in water en een H–O in een alcohol zijn verschillende regels in Binas, dus die tellen als verbroken en gevormd. Verbreken kost energie: positief.' : 'Kijk alleen links van de pijl. Tel per molecuul de streepjes van elke soort binding en vermenigvuldig met de coëfficiënt. Binas geeft negatieve waarden: die gelden voor het <i>vormen</i>. Verbreken kost energie, dus de waarde wordt positief. Let op: voor sommige bindingen staan meerdere regels in Binas (bijvoorbeeld H–O in water of in een alcohol). Voor de O–H in een carbonzuur gebruik je H–O (alcohol), voor N–H in een amine de regel N–H (amine).',
       check: () => checkTabel(t, c.breek, 1, c.Eb),
       toon() { t.vul(c.breek, c.Eb); return uitwerkingTabel(st.r, c.breek, 1, c.Eb); },
       klaar: faseVormen,
@@ -501,9 +561,10 @@
     const { c } = st;
     let t;
     const inh = maakFase({
-      nr: volgendNr(), titel: 'Bindingen vormen (na de pijl)',
-      tekst: 'Bekijk welke bindingen je allemaal moet vormen: alle bindingen in de reactieproducten. Reken per rij de energie uit en tel op. Bij vormen komt energie vrij.',
-      hint: 'Kijk alleen rechts van de pijl. Tel per molecuul de bindingen en vermenigvuldig met de coëfficiënt. Bij vormen komt energie vrij: de waarde is negatief, zoals in Binas. Let op: in CO<sub>2</sub> en in H<sub>2</sub>O hebben de bindingen een eigen regel in Binas.',
+      nr: volgendNr(), titel: st.netto ? 'Bindingen die netto gevormd worden' : 'Bindingen vormen (na de pijl)',
+      tekst: st.netto ? 'Welke bindingen zijn er na de reactie bijgekomen (of meer)? Alleen die worden netto gevormd. Reken per rij de energie uit en tel op. Bij vormen komt energie vrij.'
+        : 'Bekijk welke bindingen je allemaal moet vormen: alle bindingen in de reactieproducten. Reken per rij de energie uit en tel op. Bij vormen komt energie vrij.',
+      hint: st.netto ? 'Tel per soort binding hoe vaak hij rechts en hoe vaak links van de pijl voorkomt. Is het rechts vaker, dan wordt het verschil netto gevormd. Bij vormen komt energie vrij: negatief, zoals in Binas.' : 'Kijk alleen rechts van de pijl. Tel per molecuul de bindingen en vermenigvuldig met de coëfficiënt. Bij vormen komt energie vrij: de waarde is negatief, zoals in Binas. Let op: in CO<sub>2</sub> en in H<sub>2</sub>O hebben de bindingen een eigen regel in Binas.',
       check: () => checkTabel(t, c.vorm, -1, c.Ev),
       toon() { t.vul(c.vorm, c.Ev); return uitwerkingTabel(st.r, c.vorm, -1, c.Ev); },
       klaar: faseDeltaE,
@@ -518,12 +579,14 @@
     const exo = c.dE < 0;
     const inh = maakFase({
       nr: volgendNr(), titel: 'Reactiewarmte ΔE',
-      tekst: `Verbreken: ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol. Vormen: ${fmt(c.Ev, true)} · 10<sup>5</sup> J/mol.`,
+      tekst: `Verbreken: ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol. Vormen: ${fmt(c.Ev, true)} · 10<sup>5</sup> J/mol. Dit is je eindantwoord: vergeet de 10<sup>5</sup> niet.`,
       hint: 'ΔE = E(verbreken) + E(vormen). Komt er bij het vormen meer energie vrij dan het verbreken kost, dan is ΔE negatief: de reactie is exotherm.',
       check() {
-        const inp = inh.querySelector('input'), v = lees(inp.value);
+        const inp = inh.querySelector('input'), ruw = lees(inp.value);
+        const v = ruw !== null && Math.abs(ruw) >= 1000 ? ruw / 1e5 : ruw;
         inp.classList.remove('fout');
-        if (v === null) { inp.classList.add('fout'); return { ok: false, msg: 'Vul ΔE in (in 10<sup>5</sup> J/mol).' }; }
+        if (v === null) { inp.classList.add('fout'); return { ok: false, msg: 'Vul ΔE in, in J/mol (bijvoorbeeld -1,23e5).' }; }
+        if (Math.abs(ruw) < 1000 && dicht(v, c.dE)) { inp.classList.add('fout'); return { ok: false, msg: `Het getal klopt, maar dit is je eindantwoord: neem de 10<sup>5</sup> op. ΔE = ${fmt(c.dE, true)}·10<sup>5</sup> J/mol (typ bijvoorbeeld ${fmt(c.dE).replace('−', '-')}e5).` }; }
         if (!dicht(v, c.dE)) {
           inp.classList.add('fout');
           if (dicht(v, -c.dE)) return { ok: false, msg: 'Let op het teken. ΔE = E(verbreken) + E(vormen), met verbreken positief en vormen negatief.' };
@@ -535,14 +598,14 @@
         return { ok: true, msg: `Goed! ΔE = ${fmt(c.dE, true)} · 10<sup>5</sup> J per mol reactie (zoals de vergelijking er staat): ${exo ? 'exotherm' : 'endotherm'}.` };
       },
       toon() {
-        inh.querySelector('input').value = fmt(c.dE, true);
+        inh.querySelector('input').value = fmt(c.dE, true) + '·10^5';
         inh.querySelectorAll('.keuzes button').forEach(b => b.classList.toggle('gekozen', (b.dataset.exo === '1') === exo));
         return `ΔE = E(verbreken) + E(vormen) = ${fmt(c.Eb, true)} + (${fmt(c.Ev)}) = <b>${fmt(c.dE, true)} · 10<sup>5</sup> J/mol</b><br>
           ΔE is ${exo ? 'negatief: bij het vormen komt meer energie vrij dan het verbreken kost. De reactie is <b>exotherm</b>.' : 'positief: het verbreken kost meer energie dan er bij het vormen vrijkomt. De reactie is <b>endotherm</b>.'}`;
       },
       klaar() { if (opslag.aan.diagram) faseDiagram(); else afronden(); },
     });
-    inh.innerHTML = `<div class="invoerrij"><label for="de">ΔE =</label><input id="de" class="kort" inputmode="decimal"><span class="eenheid">· 10<sup>5</sup> J/mol</span></div>
+    inh.innerHTML = `<div class="invoerrij"><label for="de">ΔE =</label><input id="de" class="kort" placeholder="bijv. -1,23e5"><span class="eenheid">J/mol</span></div>
       <div class="keuzes rij"><button type="button" data-exo="1">exotherm</button><button type="button" data-exo="0">endotherm</button></div>`;
     inh.querySelectorAll('.keuzes button').forEach(b => {
       b.onclick = () => { inh.querySelectorAll('.keuzes button').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); keuze = b.dataset.exo === '1'; };
@@ -573,8 +636,10 @@
     const atomen = atomenTekst(atomenTellen(r.links, true));
     let fout = atomenTekst(atomenTellen(r.links, false));
     if (fout === atomen) fout = atomenTekst(atomenTellen(r.rechts, false));
-    const labels = schud([...new Set([begin, eind, atomen, fout])]);
-    const GOED = [begin, atomen, eind];
+    const NA = 'na netto verbreken';
+    const labels = schud([...new Set(st.netto ? [begin, eind] : [begin, eind, atomen, fout])]);
+    const GOED = [begin, st.netto ? NA : atomen, eind];
+    const midNaam = st.netto ? 'het niveau na het (netto) verbreken' : 'de losse atomen';
     const hoogte = [0, null, null];
     const tol = 0.03 * (ymax - ymin);
     let af = false;
@@ -582,16 +647,17 @@
     const inh = maakFase({
       nr: volgendNr(), titel: 'Energiediagram',
       tekst: 'Het niveau van de beginstoffen ligt op 0. Kies bij elk niveau wat er staat, en zet het middelste en rechter niveau op de goede hoogte: sleep het streepje of typ de waarde.',
-      hint: `Eerst worden alle bindingen verbroken: dan heb je losse atomen. Dat kost ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol, dus dat niveau ligt hoger. Daarna worden de nieuwe bindingen gevormd (${fmt(c.Ev, true)}): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen. Bij de losse atomen tel je alle atomen links van de pijl, mét coëfficiënten.`,
+      hint: st.netto ? `Eerst worden de bindingen verbroken die netto verdwijnen. Dat kost ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol, dus dat niveau ligt hoger dan de beginstoffen. Daarna worden de nieuwe bindingen gevormd (${fmt(c.Ev, true)}): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen.`
+        : `Eerst worden alle bindingen verbroken: dan heb je losse atomen. Dat kost ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol, dus dat niveau ligt hoger. Daarna worden de nieuwe bindingen gevormd (${fmt(c.Ev, true)}): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen. Bij de losse atomen tel je alle atomen links van de pijl, mét coëfficiënten.`,
       check() {
         const msgs = [];
-        const sel = [...inh.querySelectorAll('select')].map(s => s.value);
+        const sel = selects.map(s => s.value);
         inh.querySelectorAll('.fout').forEach(x => x.classList.remove('fout'));
-        const markeer = (i, wat) => inh.querySelectorAll('.niveau')[i].querySelector(wat).classList.add('fout');
+        const markeer = (i, wat) => { const x = inh.querySelectorAll('.niveau')[i].querySelector(wat); if (x) x.classList.add('fout'); };
         if (sel.some(s => !s)) msgs.push('Kies bij elk niveau wat er staat.');
         else {
           if (sel[0] !== begin) { msgs.push('Links (op 0) staan de beginstoffen.'); markeer(0, 'select'); }
-          if (sel[1] !== atomen) {
+          if (!st.netto && sel[1] !== atomen) {
             msgs.push(sel[1] === fout ? 'In het midden staan de losse atomen. Tel ze nog eens: alle atomen links van de pijl, mét de coëfficiënten.' : 'Wat heb je als alle bindingen van de beginstoffen verbroken zijn? Dat staat in het midden.');
             markeer(1, 'select');
           }
@@ -600,13 +666,13 @@
         if (hoogte[1] === null || hoogte[2] === null) msgs.push('Zet het middelste en het rechter niveau op hoogte.');
         else {
           if (!dicht(hoogte[1], c.Eb, tol)) {
-            msgs.push(dicht(hoogte[1], -c.Eb, tol) ? 'Bindingen verbreken kost energie: de losse atomen liggen hoger dan de beginstoffen.'
-              : 'Het niveau van de losse atomen klopt nog niet. Hoeveel energie kost het verbreken van de bindingen?');
+            msgs.push(dicht(hoogte[1], -c.Eb, tol) ? `Bindingen verbreken kost energie: ${midNaam} ligt hoger dan de beginstoffen.`
+              : `Het niveau van ${midNaam} klopt nog niet. Hoeveel energie kost het verbreken van de bindingen?`);
             markeer(1, 'input');
           }
           if (!dicht(hoogte[2], c.dE, tol)) {
             let m = 'Het niveau van de reactieproducten klopt nog niet. Het ligt op ΔE ten opzichte van de beginstoffen.';
-            if (dicht(hoogte[2], c.Ev, tol)) m = 'Het vormen van de bindingen begint bij de losse atomen, niet bij 0. De reactieproducten liggen op E(verbreken) + E(vormen) = ΔE.';
+            if (dicht(hoogte[2], c.Ev, tol)) m = `Het vormen van de bindingen begint bij ${midNaam}, niet bij 0. De reactieproducten liggen op E(verbreken) + E(vormen) = ΔE.`;
             else if (dicht(hoogte[2], -c.dE, tol)) m = c.dE < 0 ? 'De reactie is exotherm: de reactieproducten liggen lager dan de beginstoffen.' : 'De reactie is endotherm: de reactieproducten liggen hoger dan de beginstoffen.';
             msgs.push(m);
             markeer(2, 'input');
@@ -618,11 +684,11 @@
       },
       toon() {
         hoogte[1] = c.Eb; hoogte[2] = c.dE;
-        const s = inh.querySelectorAll('select');
-        GOED.forEach((g, i) => { s[i].value = g; });
+        GOED.forEach((g, i) => { if (selects[i].tagName) selects[i].value = g; });
         const inp = inh.querySelectorAll('.niveau input');
         inp[0].value = fmt(c.Eb, true); inp[1].value = fmt(c.dE, true);
         af = true; teken();
+        if (st.netto) return `Links de beginstoffen (${begin}) op 0. Netto bindingen verbreken kost ${fmt(c.Eb, true)}: daar ligt het middelste niveau. Bij het netto vormen komt ${fmt(-c.Ev)} vrij: de reactieproducten (${eind}) liggen op ${fmt(c.Eb, true)} + (${fmt(c.Ev)}) = ${fmt(c.dE, true)} · 10<sup>5</sup> J/mol.`;
         return `Links de beginstoffen (${begin}) op 0. Alle bindingen verbreken kost ${fmt(c.Eb, true)}: de losse atomen (${atomen}) liggen daar. Bij het vormen komt ${fmt(-c.Ev)} vrij: de reactieproducten (${eind}) liggen op ${fmt(c.Eb, true)} + (${fmt(c.Ev)}) = ${fmt(c.dE, true)} · 10<sup>5</sup> J/mol.`;
       },
       klaar: afronden,
@@ -630,13 +696,14 @@
 
     inh.innerHTML = `<div class="diagram"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="energiediagram"></svg></div>
       <div class="niveaus">${['Links', 'Midden', 'Rechts'].map((n, i) => `<div class="niveau"><div class="nkop">${n}</div>
-        <select aria-label="${n}: wat staat er op dit niveau"><option value="">kies…</option>${labels.map(l => `<option>${l}</option>`).join('')}</select>
+        ${i === 1 && st.netto ? `<div class="nul">${NA}</div>` : `<select aria-label="${n}: wat staat er op dit niveau"><option value="">kies…</option>${labels.map(l => `<option>${l}</option>`).join('')}</select>`}
         ${i === 0 ? '<div class="nul">op 0</div>' : `<label>hoogte <input inputmode="decimal" aria-label="${n}: hoogte"> · 10<sup>5</sup> J/mol</label>`}</div>`).join('')}</div>`;
     const svg = inh.querySelector('svg');
     const selects = [...inh.querySelectorAll('select')];
+    if (st.netto) selects.splice(1, 0, { value: NA });
     const invoer = [...inh.querySelectorAll('.niveau input')];
-    selects.forEach(s => { s.onchange = teken; });
-    invoer.forEach((inp, k) => { inp.oninput = () => { hoogte[k + 1] = lees(inp.value); teken(); }; });
+    selects.forEach(s => { if (s.tagName) s.onchange = teken; });
+    invoer.forEach((inp, k) => { inp.oninput = () => { hoogte[k + 1] = lees5(inp.value); teken(); }; });
 
     // Slepen
     let sleep = null;
