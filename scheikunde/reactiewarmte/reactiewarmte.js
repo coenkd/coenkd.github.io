@@ -152,6 +152,9 @@
   }
   // Getal lezen; machten van 10 mogen: 4,98e5, 4,98·10^5, 4,98*10^5, 4,98 x 10⁵.
   const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+  // Volledig genoteerd, met de macht van 10: in HTML met <sup>, in invulvakken en de tekening met ⁵.
+  const T5 = (x, plus) => fmt(x, plus) + '·10<sup>5</sup>';
+  const U5 = (x, plus) => fmt(x, plus) + '·10⁵';
   function lees(s) {
     s = String(s || '').trim().replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.')
       .replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/g, (m, e) => '10^' + [...e].map(c => SUP[c]).join(''))
@@ -418,9 +421,9 @@
   function bindTabel(teken) {
     const w = document.createElement('div');
     w.className = 'tabelblok';
-    w.innerHTML = `<table class="rekentabel bindtabel"><thead><tr><th>binding (Binas 58)</th><th>aantal</th><th>energie per binding<br><small>(10<sup>5</sup> J/mol)</small></th><th>aantal × energie<br><small>(10<sup>5</sup> J/mol)</small></th><th></th></tr></thead><tbody></tbody></table>
+    w.innerHTML = `<table class="rekentabel bindtabel"><thead><tr><th>binding (Binas 58)</th><th>aantal</th><th>energie per binding<br><small>(J/mol)</small></th><th>aantal × energie<br><small>(J/mol)</small></th><th></th></tr></thead><tbody></tbody></table>
       <button type="button" class="plus">+ binding</button>
-      <p class="totaalrij">Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <input class="totaal" inputmode="decimal" aria-label="totaal"> · 10<sup>5</sup> J/mol</p>`;
+      <p class="totaalrij">Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <input class="totaal" inputmode="decimal" aria-label="totaal"> J/mol</p>`;
     const tb = w.querySelector('tbody');
     const rij = () => {
       const tr = document.createElement('tr');
@@ -443,10 +446,10 @@
           const tr = rij();
           tr.querySelector('select').value = k;
           tr.querySelector('.aantal').value = e.n;
-          tr.querySelector('.waarde').value = fmt(teken * Math.abs(E[k]), true);
-          tr.querySelector('.rijtot').value = fmt(teken * e.n * Math.abs(E[k]), true);
+          tr.querySelector('.waarde').value = U5(teken * Math.abs(E[k]), true);
+          tr.querySelector('.rijtot').value = U5(teken * e.n * Math.abs(E[k]), true);
         }
-        w.querySelector('.totaal').value = fmt(T, true);
+        w.querySelector('.totaal').value = U5(T, true);
       },
     };
   }
@@ -518,12 +521,12 @@
   function uitwerkingNetto(r, exp, teken, T) {
     const c = st.c, L = c.breek.alle, R = c.vorm.alle;
     const tel = m => [...m].map(([k, e]) => `${e.n} × ${k}`).join(', ');
-    const rijen = [...exp].map(([k, e]) => `<li>${e.n} × ${k} (${e.alle} ${teken > 0 ? 'links' : 'rechts'}, ${e.ander} ${teken > 0 ? 'rechts' : 'links'}): ${e.n} × ${fmt(teken * Math.abs(E[k]), true)} = ${fmt(teken * e.n * Math.abs(E[k]), true)}</li>`).join('');
+    const rijen = [...exp].map(([k, e]) => `<li>${e.n} × ${k} (${e.alle} ${teken > 0 ? 'links' : 'rechts'}, ${e.ander} ${teken > 0 ? 'rechts' : 'links'}): ${e.n} × ${T5(teken * Math.abs(E[k]), true)} J/mol = ${T5(teken * e.n * Math.abs(E[k]), true)} J/mol</li>`).join('');
     const blijft = [...L].filter(([k]) => R.has(k)).map(([k, e]) => `${Math.min(e.n, R.get(k).n)} × ${k}`);
     return `<p>Links van de pijl: ${tel(L)}.<br>Rechts van de pijl: ${tel(R)}.</p>
       ${blijft.length ? `<p>Deze bindingen blijven bestaan: ${blijft.join(', ')}. Die tel je niet mee.</p>` : '<p>Er blijft geen enkele binding bestaan: netto worden alle bindingen verbroken en gevormd.</p>'}
       <p>Netto ${teken > 0 ? 'verbroken (positief)' : 'gevormd (negatief)'}:</p><ul>${rijen}</ul>
-      <p>Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <b>${fmt(T, true)} · 10<sup>5</sup> J/mol</b></p>`;
+      <p>Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <b>${T5(T, true)} J/mol</b></p>`;
   }
 
   function uitwerkingTabel(r, exp, teken, T) {
@@ -533,9 +536,9 @@
       const b = [...bindingenVan(MOL[f])].map(([k, n]) => `${n} × ${k}`).join(', ');
       return `<li>${c > 1 ? c + ' × ' : ''}${fH(f)}: ${b}${c > 1 ? ` (en dat ${c} keer)` : ''}</li>`;
     }).join('');
-    const rijen = [...exp].map(([k, e]) => `<li>${e.n} × ${k}: ${e.n} × ${fmt(teken * Math.abs(E[k]), true)} = ${fmt(teken * e.n * Math.abs(E[k]), true)}</li>`).join('');
+    const rijen = [...exp].map(([k, e]) => `<li>${e.n} × ${k}: ${e.n} × ${T5(teken * Math.abs(E[k]), true)} J/mol = ${T5(teken * e.n * Math.abs(E[k]), true)} J/mol</li>`).join('');
     return `<p>Bindingen per molecuul:</p><ul>${perMol}</ul><p>Met de coëfficiënten erbij${teken > 0 ? ' (verbreken kost energie: positief)' : ' (vormen levert energie: negatief)'}:</p><ul>${rijen}</ul>
-      <p>Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <b>${fmt(T, true)} · 10<sup>5</sup> J/mol</b></p>`;
+      <p>Totaal ${teken > 0 ? 'verbreken' : 'vormen'}: <b>${T5(T, true)} J/mol</b></p>`;
   }
 
   function faseBreken() {
@@ -576,33 +579,34 @@
     const exo = c.dE < 0;
     const inh = maakFase({
       nr: volgendNr(), titel: 'Reactiewarmte ΔE',
-      tekst: `Verbreken: ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol. Vormen: ${fmt(c.Ev, true)} · 10<sup>5</sup> J/mol. Dit is je eindantwoord: vergeet de 10<sup>5</sup> niet.`,
+      tekst: `Totaal verbreken: ${fmt(c.Eb, true)}. Totaal vormen: ${fmt(c.Ev, true)}.`,
       hint: 'ΔE = E(verbreken) + E(vormen). Komt er bij het vormen meer energie vrij dan het verbreken kost, dan is ΔE negatief: de reactie is exotherm.',
       check() {
         const inp = inh.querySelector('input'), ruw = lees(inp.value);
         const v = ruw !== null && Math.abs(ruw) >= 1000 ? ruw / 1e5 : ruw;
         inp.classList.remove('fout');
-        if (v === null) { inp.classList.add('fout'); return { ok: false, msg: 'Vul ΔE in, in J/mol (bijvoorbeeld -1,23e5).' }; }
-        if (Math.abs(ruw) < 1000 && dicht(v, c.dE)) { inp.classList.add('fout'); return { ok: false, msg: `Het getal klopt, maar dit is je eindantwoord: neem de 10<sup>5</sup> op. ΔE = ${fmt(c.dE, true)}·10<sup>5</sup> J/mol (typ bijvoorbeeld ${fmt(c.dE).replace('−', '-')}e5).` }; }
+        if (v === null) { inp.classList.add('fout'); return { ok: false, msg: 'Vul ΔE in.' }; }
+        if (Math.abs(ruw) < 1000 && dicht(v, c.dE)) { inp.classList.add('fout'); return { ok: false, msg: `Het getal klopt, maar dit is je eindantwoord: neem de 10<sup>5</sup> op. ΔE = ${T5(c.dE, true)} J/mol (typ bijvoorbeeld ${fmt(c.dE).replace('−', '-')}e5).` }; }
         if (!dicht(v, c.dE)) {
           inp.classList.add('fout');
           if (dicht(v, -c.dE)) return { ok: false, msg: 'Let op het teken. ΔE = E(verbreken) + E(vormen), met verbreken positief en vormen negatief.' };
           if (dicht(v, c.Eb - c.Ev) || dicht(v, c.Ev - c.Eb)) return { ok: false, msg: 'Je hebt de twee getallen bij elkaar opgeteld zonder op het teken te letten. Verbreken is positief, vormen negatief: ΔE = E(verbreken) + E(vormen).' };
           return { ok: false, msg: 'ΔE klopt nog niet. ΔE = E(verbreken) + E(vormen).' };
         }
-        if (keuze === null) return { ok: false, msg: 'ΔE klopt. Is de reactie exotherm of endotherm?' };
+        if (keuze === null) return { ok: false, msg: 'ΔE klopt. Kies nu: is de reactie exotherm of endotherm?' };
         if (keuze !== exo) return { ok: false, msg: exo ? 'ΔE is negatief: er komt energie vrij. Is dat exotherm of endotherm?' : 'ΔE is positief: de reactie neemt energie op. Is dat exotherm of endotherm?' };
-        return { ok: true, msg: `Goed! ΔE = ${fmt(c.dE, true)} · 10<sup>5</sup> J per mol reactie (zoals de vergelijking er staat): ${exo ? 'exotherm' : 'endotherm'}.` };
+        return { ok: true, msg: `Goed! ΔE = ${T5(c.dE, true)} J per mol reactie (zoals de vergelijking er staat): ${exo ? 'exotherm' : 'endotherm'}.` };
       },
       toon() {
-        inh.querySelector('input').value = fmt(c.dE, true) + '·10^5';
+        inh.querySelector('input').value = U5(c.dE, true);
         inh.querySelectorAll('.keuzes button').forEach(b => b.classList.toggle('gekozen', (b.dataset.exo === '1') === exo));
-        return `ΔE = E(verbreken) + E(vormen) = ${fmt(c.Eb, true)} + (${fmt(c.Ev)}) = <b>${fmt(c.dE, true)} · 10<sup>5</sup> J/mol</b><br>
+        return `ΔE = E(verbreken) + E(vormen) = ${T5(c.Eb, true)} + (${T5(c.Ev)}) = <b>${T5(c.dE, true)} J/mol</b><br>
           ΔE is ${exo ? 'negatief: bij het vormen komt meer energie vrij dan het verbreken kost. De reactie is <b>exotherm</b>.' : 'positief: het verbreken kost meer energie dan er bij het vormen vrijkomt. De reactie is <b>endotherm</b>.'}`;
       },
       klaar() { if (opslag.aan.diagram) faseDiagram(); else afronden(); },
     });
-    inh.innerHTML = `<div class="invoerrij"><label for="de">ΔE =</label><input id="de" class="kort" placeholder="bijv. -1,23e5"><span class="eenheid">J/mol</span></div>
+    inh.innerHTML = `<div class="invoerrij"><label for="de">ΔE =</label><input id="de" class="kort"><span class="eenheid">J/mol</span></div>
+      <p class="keuzevraag">Is de reactie exotherm of endotherm?</p>
       <div class="keuzes rij"><button type="button" data-exo="1">exotherm</button><button type="button" data-exo="0">endotherm</button></div>`;
     inh.querySelectorAll('.keuzes button').forEach(b => {
       b.onclick = () => { inh.querySelectorAll('.keuzes button').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); keuze = b.dataset.exo === '1'; };
@@ -620,7 +624,7 @@
 
   function faseDiagram() {
     const { r, c } = st;
-    const W = 820, H = 430, TOP = 28, BOT = 400;
+    const W = 900, H = 430, TOP = 28, BOT = 400;
     let stap = mooiStap(c.Eb * 1.6);
     const ymax = Math.ceil(c.Eb * 1.2 / stap) * stap;
     const ymin = -Math.ceil(Math.max(0.5 * ymax, Math.abs(c.dE) * 1.3) / stap) * stap;
@@ -644,8 +648,8 @@
     const inh = maakFase({
       nr: volgendNr(), titel: 'Energiediagram',
       tekst: 'Het niveau van de beginstoffen ligt op 0. Kies bij elk niveau wat er staat, en zet het middelste en rechter niveau op de goede hoogte: sleep het streepje of typ de waarde.',
-      hint: st.netto ? `Eerst worden de bindingen verbroken die netto verdwijnen. Dat kost ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol, dus dat niveau ligt hoger dan de beginstoffen. Daarna worden de nieuwe bindingen gevormd (${fmt(c.Ev, true)}): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen.`
-        : `Eerst worden alle bindingen verbroken: dan heb je losse atomen. Dat kost ${fmt(c.Eb, true)} · 10<sup>5</sup> J/mol, dus dat niveau ligt hoger. Daarna worden de nieuwe bindingen gevormd (${fmt(c.Ev, true)}): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen. Bij de losse atomen tel je alle atomen links van de pijl, mét coëfficiënten.`,
+      hint: st.netto ? `Eerst worden de bindingen verbroken die netto verdwijnen. Dat kost ${T5(c.Eb, true)} J/mol, dus dat niveau ligt hoger dan de beginstoffen. Daarna worden de nieuwe bindingen gevormd (${T5(c.Ev, true)} J/mol): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen.`
+        : `Eerst worden alle bindingen verbroken: dan heb je losse atomen. Dat kost ${T5(c.Eb, true)} J/mol, dus dat niveau ligt hoger. Daarna worden de nieuwe bindingen gevormd (${T5(c.Ev, true)} J/mol): de reactieproducten liggen op ΔE ten opzichte van de beginstoffen. Bij de losse atomen tel je alle atomen links van de pijl, mét coëfficiënten.`,
       check() {
         const msgs = [];
         const sel = selects.map(s => s.value);
@@ -683,10 +687,10 @@
         hoogte[1] = c.Eb; hoogte[2] = c.dE;
         GOED.forEach((g, i) => { if (selects[i].tagName) selects[i].value = g; });
         const inp = inh.querySelectorAll('.niveau input');
-        inp[0].value = fmt(c.Eb, true); inp[1].value = fmt(c.dE, true);
+        inp[0].value = U5(c.Eb, true); inp[1].value = U5(c.dE, true);
         af = true; teken();
-        if (st.netto) return `Links de beginstoffen (${begin}) op 0. Netto bindingen verbreken kost ${fmt(c.Eb, true)}: daar ligt het middelste niveau. Bij het netto vormen komt ${fmt(-c.Ev)} vrij: de reactieproducten (${eind}) liggen op ${fmt(c.Eb, true)} + (${fmt(c.Ev)}) = ${fmt(c.dE, true)} · 10<sup>5</sup> J/mol.`;
-        return `Links de beginstoffen (${begin}) op 0. Alle bindingen verbreken kost ${fmt(c.Eb, true)}: de losse atomen (${atomen}) liggen daar. Bij het vormen komt ${fmt(-c.Ev)} vrij: de reactieproducten (${eind}) liggen op ${fmt(c.Eb, true)} + (${fmt(c.Ev)}) = ${fmt(c.dE, true)} · 10<sup>5</sup> J/mol.`;
+        if (st.netto) return `Links de beginstoffen (${begin}) op 0. Netto bindingen verbreken kost ${T5(c.Eb, true)} J/mol: daar ligt het middelste niveau. Bij het netto vormen komt ${T5(-c.Ev)} J/mol vrij: de reactieproducten (${eind}) liggen op ${T5(c.Eb, true)} J/mol + (${T5(c.Ev)} J/mol) = ${T5(c.dE, true)} J/mol.`;
+        return `Links de beginstoffen (${begin}) op 0. Alle bindingen verbreken kost ${T5(c.Eb, true)} J/mol: de losse atomen (${atomen}) liggen daar. Bij het vormen komt ${T5(-c.Ev)} J/mol vrij: de reactieproducten (${eind}) liggen op ${T5(c.Eb, true)} J/mol + (${T5(c.Ev)} J/mol) = ${T5(c.dE, true)} J/mol.`;
       },
       klaar: afronden,
     });
@@ -694,7 +698,7 @@
     inh.innerHTML = `<div class="diagram"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="energiediagram"></svg></div>
       <div class="niveaus">${['Links', 'Midden', 'Rechts'].map((n, i) => `<div class="niveau"><div class="nkop">${n}</div>
         ${i === 1 && st.netto ? `<div class="nul">${NA}</div>` : `<select aria-label="${n}: wat staat er op dit niveau"><option value="">kies…</option>${labels.map(l => `<option>${l}</option>`).join('')}</select>`}
-        ${i === 0 ? '<div class="nul">op 0</div>' : `<label>hoogte <input inputmode="decimal" aria-label="${n}: hoogte"> · 10<sup>5</sup> J/mol</label>`}</div>`).join('')}</div>`;
+        ${i === 0 ? '<div class="nul">op 0</div>' : `<label>hoogte <input inputmode="decimal" aria-label="${n}: hoogte"> J/mol</label>`}</div>`).join('')}</div>`;
     const svg = inh.querySelector('svg');
     const selects = [...inh.querySelectorAll('select')];
     if (st.netto) selects.splice(1, 0, { value: NA });
@@ -757,12 +761,12 @@
       if (af) {
         const [l, m, rr] = SLOTS;
         s += `<line x1="${l[1]}" x2="${m[0]}" y1="${Y(c.Eb)}" y2="${Y(c.Eb)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
-          <line x1="${l[1]}" x2="${W - 60}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
-          <line x1="${rr[1]}" x2="${W - 60}" y1="${Y(c.dE)}" y2="${Y(c.dE)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
-        s += pijl(285, 0, c.Eb, `verbreken ${fmt(c.Eb, true)}`, true);
-        s += pijl(505, c.Eb, c.dE, `vormen ${fmt(c.Ev, true)}`, true);
-        if (Math.abs(Y(c.dE) - Y(0)) > 14) s += pijl(W - 70, 0, c.dE, `ΔE = ${fmt(c.dE, true)}`, false);
-        else s += `<text x="${W - 70}" y="${Y(0) - 12}" text-anchor="middle" font-size="13" fill="var(--accent)">ΔE = ${fmt(c.dE, true)}</text>`;
+          <line x1="${l[1]}" x2="${W - 30}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/>
+          <line x1="${rr[1]}" x2="${W - 30}" y1="${Y(c.dE)}" y2="${Y(c.dE)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+        s += pijl(285, 0, c.Eb, `verbreken ${U5(c.Eb, true)} J/mol`, true);
+        s += pijl(505, c.Eb, c.dE, `vormen ${U5(c.Ev, true)} J/mol`, true);
+        if (Math.abs(Y(c.dE) - Y(0)) > 14) s += pijl(W - 40, 0, c.dE, `ΔE = ${U5(c.dE, true)} J/mol`, true);
+        else s += `<text x="${W - 30}" y="${Y(0) - 12}" text-anchor="end" font-size="13" fill="var(--accent)">ΔE = ${U5(c.dE, true)} J/mol</text>`;
       }
       svg.innerHTML = s;
     }
@@ -775,7 +779,7 @@
     bewaar(); toonScore();
     const d = document.createElement('div');
     d.className = 'einde';
-    d.innerHTML = `<p><b>Klaar!</b> ΔE van ${st.r.naam} = ${fmt(st.c.dE, true)} · 10<sup>5</sup> J/mol (${st.c.dE < 0 ? 'exotherm' : 'endotherm'}).</p>
+    d.innerHTML = `<p><b>Klaar!</b> ΔE van ${st.r.naam} = ${T5(st.c.dE, true)} J/mol (${st.c.dE < 0 ? 'exotherm' : 'endotherm'}).</p>
       <button type="button" class="hoofd">Volgende reactie →</button>`;
     d.querySelector('button').onclick = () => { nieuweOpgave(); kaart.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     kaart.append(d);
